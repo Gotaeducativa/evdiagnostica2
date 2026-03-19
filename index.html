@@ -1,1367 +1,1628 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prueba Diagnóstica de Matemáticas</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gramática · Gota Educativa</title>
   <style>
-    @media print {
-      body { margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-      .no-print { display:none !important; }
+    :root{
+      --paper:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#d6d9df;
+      --line2:#b7bcc7;
+      --accent:#f3f57a;
+      --accent2:#e9ec59;
+      --good:#16a34a;
+      --bad:#dc2626;
+
+      /* Colores de clasificación */
+      --c-verbo:#2563eb;            /* azul */
+      --c-propio:#b91c1c;           /* rojo fuerte */
+      --c-comun:#fca5a5;            /* rojo claro */
+      --c-adjetivo:#16a34a;         /* verde */
+      --c-per:#facc15;              /* amarillo */
+      --c-dem:#7c3aed;              /* morado */
+      --c-art:#9ca3af;              /* gris */
+      --c-prep:#f97316;             /* naranja */
+
+      --shadow:0 14px 35px rgba(0,0,0,.10);
+      --r:14px;
+      --r2:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;padding:18px;background:#f4f6fb;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+
+    .page{max-width:980px;margin:0 auto;background:var(--paper);border:2px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow);overflow:hidden}
+
+    .topbar{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;border-bottom:2px solid var(--line);background:#fff}
+    .field{display:flex;gap:10px;align-items:center;font-size:14px}
+    .field b{white-space:nowrap}
+
+    .lineInput{border:none;border-bottom:2px solid var(--line2);padding:6px 6px 4px;width:100%;background:transparent;outline:none;font-size:14px}
+
+    .titleband{background:var(--accent);padding:18px 16px;border-bottom:2px solid var(--line);position:relative}
+    .title{margin:0;text-align:center;font-size:44px;letter-spacing:2px;font-weight:900;color:#2a2e34;text-transform:uppercase}
+    .brand{position:absolute;right:14px;top:14px;font-weight:1000;font-size:12px;line-height:1.05;text-align:right;letter-spacing:.6px}
+
+    .selectorWrap{position:absolute;left:14px;top:14px;display:flex;gap:8px;align-items:center}
+    .selectorWrap label{font-size:12px;font-weight:900;color:#111827}
+
+    select, input[type="text"], textarea{
+      width:100%;
+      border:2px solid var(--line);
+      border-radius:12px;
+      padding:10px 10px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+
+    .content{padding:18px 16px 8px}
+
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 10px}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+    button{border:none;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer}
+    .btnPrimary{background:#111827;color:#fff}
+    .btnGhost{background:#eef2ff;color:#111827;border:2px solid #c7d2fe}
+    .btnWarn{background:var(--accent2);color:#111827;border:2px solid rgba(0,0,0,.12)}
+
+    .score{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:900;background:#fff;min-width:240px}
+    .markGood{outline:3px solid rgba(22,163,74,.25);border-color:rgba(22,163,74,.45)!important}
+    .markBad{outline:3px solid rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)!important}
+
+    .section{border:2px solid var(--line);border-radius:var(--r);padding:14px;margin:16px 0}
+    .sectionTitle{font-weight:900;margin:0 0 10px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+    .mini{font-size:12px;color:var(--muted);margin-top:8px}
+
+    .palette{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+    .palBtn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 10px;font-weight:900;cursor:pointer;user-select:none}
+    .palBtn.active{outline:3px solid rgba(17,24,39,.18);border-color:#111827}
+    .dot{width:14px;height:14px;border-radius:999px;border:2px solid rgba(0,0,0,.15);background:#ddd}
+
+    .wordsBox{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .w{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:1000;letter-spacing:.4px;background:#fff;cursor:pointer;user-select:none}
+    .w small{font-weight:900;margin-left:8px;color:rgba(0,0,0,.55)}
+
+    .legend{border:2px dashed var(--line);border-radius:12px;padding:10px;background:#fafafa;font-size:12px;color:var(--muted)}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+    .box{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+    .tag{display:inline-block;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--accent);font-weight:900;font-size:12px;margin-bottom:10px}
+
+    .row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    .inline2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .inline3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+    .sentence{font-weight:1000;text-align:center;font-size:18px;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+
+    .footer{padding:12px 16px;border-top:2px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+
+    /* Iframe oculto (solo para fallback de impresión) */
+    #printFrame{position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none}
+
+    @media (max-width: 860px){
+      .title{font-size:34px}
+      .grid2{grid-template-columns:1fr}
+      .score{width:100%}
     }
   </style>
 </head>
-<body class="bg-gray-50">
-  <!-- GOTA EDUCATIVA (texto) -->
-  <a class="no-print fixed top-4 right-4 z-50"
-     href="https://gotaeducativa.wixsite.com/gotaeducativa" target="_blank" rel="noopener noreferrer">
-    <span class="bg-white/95 text-blue-700 font-extrabold tracking-wide px-4 py-2 rounded-lg shadow-md border border-blue-100 hover:text-blue-900 hover:shadow-lg transition">
-      GOTA EDUCATIVA
-    </span>
-  </a>
 
-  <div id="app"></div>
+<body>
+  <div class="page" role="application" aria-label="Ficha digital de gramática">
+
+    <div class="topbar">
+      <div class="field"><b>Nombre:</b> <input class="lineInput" id="fNombre" type="text" /></div>
+      <div class="field"><b>Fecha:</b> <input class="lineInput" id="fFecha" type="text" /></div>
+      <div class="field"><b>Nº de lista</b> <input class="lineInput" id="fLista" type="text" /></div>
+    </div>
+
+    <div class="titleband">
+      <div class="selectorWrap">
+        <label for="pageSelector">Ficha</label>
+        <select id="pageSelector" style="width:auto; min-width:160px; font-weight:900">
+          <option value="1">Gramática 6</option>
+          <option value="2">Gramática 7</option>
+          <option value="3">Gramática 8</option>
+          <option value="4">Gramática 9</option>
+          <option value="5">Gramática 10</option>
+        </select>
+      </div>
+      <div class="brand">GOTA<br>EDUCATIVA</div>
+      <h1 class="title" id="pageTitle">GRAMÁTICA 6</h1>
+    </div>
+
+    <div class="content">
+
+      <div class="controls">
+        <div class="btns">
+          <button class="btnPrimary" id="btnCheck">Comprobar</button>
+          <button class="btnWarn" id="btnShow">Ver soluciones</button>
+          <button class="btnGhost" id="btnReset">Reiniciar</button>
+          <button class="btnGhost" id="btnPdf">Descargar PDF</button>
+        </div>
+        <div class="score" id="scoreBox">Puntuación: —</div>
+      </div>
+
+      <!-- 1 -->
+      <section class="section" id="sec1">
+        <div class="sectionTitle">1- Clasifica cada palabra (elige una categoría y luego toca la palabra)</div>
+
+        <div class="palette" id="palette" aria-label="Paleta de clasificación">
+          <div class="palBtn" data-cat="verbo"><span class="dot" style="background:var(--c-verbo)"></span> Verbo</div>
+          <div class="palBtn" data-cat="sust_propio"><span class="dot" style="background:var(--c-propio)"></span> Sustantivo propio</div>
+          <div class="palBtn" data-cat="sust_comun"><span class="dot" style="background:var(--c-comun)"></span> Sustantivo común</div>
+          <div class="palBtn" data-cat="adjetivo"><span class="dot" style="background:var(--c-adjetivo)"></span> Adjetivo</div>
+          <div class="palBtn" data-cat="pron_personal"><span class="dot" style="background:var(--c-per)"></span> Pronombre personal</div>
+          <div class="palBtn" data-cat="pron_demostrativo"><span class="dot" style="background:var(--c-dem)"></span> Pronombre demostrativo</div>
+          <div class="palBtn" data-cat="det_articulo"><span class="dot" style="background:var(--c-art)"></span> Determinante (artículo)</div>
+          <div class="palBtn" data-cat="preposicion"><span class="dot" style="background:var(--c-prep)"></span> Preposición</div>
+        </div>
+
+        <div class="wordsBox" id="wordsBox" aria-label="Palabras para clasificar"></div>
+
+        <div class="legend">
+          1) Elige una <b>categoría</b>. 2) Toca una palabra para clasificarla. 3) Pulsa <b>Comprobar</b>.
+        </div>
+
+        <div class="mini">Al clasificar un <b>sustantivo común</b> o un <b>verbo</b>, aparecerán abajo ejercicios extra para completar.</div>
+      </section>
+
+      <!-- 1B -->
+      <section class="section" id="sec1b">
+        <div class="sectionTitle">1B- Completa según lo que has clasificado</div>
+        <div class="grid2">
+          <div class="box" id="boxNouns">
+            <div class="tag">SUSTANTIVOS COMUNES: GÉNERO Y NÚMERO</div>
+            <div class="mini" id="noNouns">(Aparecerán aquí cuando pintes algún sustantivo común)</div>
+            <div class="row" id="nounsList"></div>
+          </div>
+
+          <div class="box" id="boxVerbs">
+            <div class="tag">VERBOS: TIEMPO</div>
+            <div class="mini" id="noVerbs">(Aparecerán aquí cuando pintes algún verbo)</div>
+            <div class="row" id="verbsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1C -->
+      <section class="section" id="sec1c">
+        <div class="sectionTitle">1C- Formas no personales del verbo (infinitivo, gerundio y participio)</div>
+        <div class="box">
+          <div class="mini">Este ejercicio aparece cuando hayas pintado algún verbo.</div>
+          <div id="formsWrap" class="row"></div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="section" id="sec2">
+        <div class="sectionTitle">2- Separa en sílabas e indica si son agudas, llanas o esdrújulas.</div>
+
+        <div class="grid2">
+          <div class="box">
+            <div class="tag">PRACTICAMOS</div>
+            <div class="row" id="practiceWords" style="gap:10px"></div>
+          </div>
+
+          <div class="box">
+            <div class="tag">SÍLABAS</div>
+            <div class="row" id="syllablesBox" style="gap:14px"></div>
+          </div>
+
+          <div class="box">
+            <div class="tag">ACENTUACIÓN</div>
+            <div class="row" id="accentBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="section" id="sec3">
+        <div class="sectionTitle">3- Analizamos la siguiente oración (selecciona SUJETO, VERBO y PREDICADO)</div>
+
+        <div class="sentence" id="sentenceText"></div>
+
+        <div class="mini" style="margin-top:10px">Elige una categoría y después toca <b>cada palabra</b> para marcarla como SUJETO, VERBO o PREDICADO.</div>
+
+        <div class="palette" id="ex3Palette" aria-label="Categorías del ejercicio 3" style="margin-top:10px">
+          <div class="palBtn active" data-ex3="sujeto"><span class="dot" style="background:#60a5fa"></span> Sujeto</div>
+          <div class="palBtn" data-ex3="verbo"><span class="dot" style="background:#f59e0b"></span> Verbo</div>
+          <div class="palBtn" data-ex3="predicado"><span class="dot" style="background:#34d399"></span> Predicado</div>
+        </div>
+
+        <div class="box" style="margin-top:12px">
+          <div class="tag">TIPO DE ORACIÓN</div>
+          <select id="ex3Polarity">
+            <option value="">Selecciona...</option>
+            <option>Afirmativa</option>
+            <option>Negativa</option>
+          </select>
+        </div>
+
+        <div class="wordsBox" id="ex3Box" aria-label="Palabras del ejercicio 3" style="margin-top:10px"></div>
+
+        <div class="mini">Se corrige al pulsar <b>Comprobar</b>.</div>
+      </section>
+
+    </div>
+
+    <div class="footer">
+      <div>GOTA EDUCATIVA · Ficha digital</div>
+      <div id="msg" aria-live="polite"></div>
+    </div>
+
+  </div>
+
+  <iframe id="printFrame" title="print"></iframe>
+
+  <!-- jsPDF (para descarga real). Requiere internet para cargar la librería. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    // ---------------- DATA ----------------
-    const questions = [
-      { id: 1, enunciado: "Escribe con cifras el siguiente número: **Siete mil ciento noventa y cuatro.**", tipo: "completarConNumeros", solucion: "7194",
-        feedback: "Siete mil (7000) + ciento (100) + noventa y cuatro (94) = 7194." },
+    // ---- Utilidades ----
+    const $ = (id) => document.getElementById(id);
 
-      { id: 2, enunciado: "¿Qué valor tiene la cifra **5** en el número **4.563**?", tipo: "opcionMultiple",
-        opciones: ["A) 5 unidades","B) 5 decenas","C) 5 centenas","D) 5 millares"], solucion: "C) 5 centenas",
-        feedback: "En 4.563, el 5 está en las centenas: 500." },
+    function strip(s){
+      let t = (s == null ? '' : String(s)).trim().toLowerCase();
+      try{ t = t.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }catch(e){}
+      return t;
+    }
 
-      { id: 3, enunciado: "En una biblioteca había 1.980 libros y prestaron 765. Después, llegaron 300 libros nuevos. ¿Cuántos libros hay ahora en la biblioteca?",
-        tipo: "completarConNumeros", solucion: "1515",
-        feedback: "1.980 − 765 = 1.215; 1.215 + 300 = 1.515." },
+    function escapeHtml(v){
+      const s = (v == null ? '' : String(v));
+      return s.replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[ch]));
+    }
 
-      { id: 4, enunciado: "¿Cuál es el resultado de la siguiente multiplicación: **134 x 7**?", tipo: "opcionMultiple",
-        opciones: ["A) 848","B) 938","C) 1.038","D) 908"], solucion: "B) 938",
-        feedback: "134×7 = 700 + 210 + 28 = 938." },
+    function setMark(el, ok){
+      if(!el) return;
+      el.classList.remove('markGood','markBad');
+      if(ok === null) return;
+      el.classList.add(ok ? 'markGood' : 'markBad');
+    }
 
-      { id: 5, enunciado: "Si repartimos 58 pegatinas entre 6 amigos y amigas a partes iguales, ¿cuántas pegatinas le tocan a cada uno y cuántas sobran?",
-        tipo: "completarCocienteResto", solucion: { cociente: "9", resto: "4" },
-        feedback: "58 ÷ 6 = 9 y sobran 4 (porque 6×9=54 y 58−54=4)." },
+    function msg(t){ const m = $('msg'); if(m) m.textContent = t || ''; }
+    function safe(v){ return (v == null ? '' : String(v)).trim(); }
 
-      {
-      id: 6, enunciado: "Observa las siguientes opciones. ¿Cuál de ellas representa un **ángulo recto**?", tipo: "opcionMultiple",
-        opciones: [
-          `<div class="flex flex-col items-center text-center gap-2">
-<svg width="90" height="70"><line x1="20" y1="50" x2="70" y2="50" stroke="#1f2937" stroke-width="4"/>
-<line x1="20" y1="50" x2="55" y2="25" stroke="#1f2937" stroke-width="4"/></svg>
-<span>A) Un ángulo muy pequeño (menos de 90º).</span>
-</div>`,
-          `<div class="flex flex-col items-center text-center gap-2">
-<svg width="90" height="70"><line x1="20" y1="50" x2="70" y2="50" stroke="#1f2937" stroke-width="4"/>
-<line x1="20" y1="50" x2="20" y2="10" stroke="#1f2937" stroke-width="4"/></svg>
-<span>B) Un ángulo como la esquina de un cuaderno (90º).</span>
-</div>`,
-          `<div class="flex flex-col items-center text-center gap-2">
-<svg width="90" height="70"><line x1="20" y1="50" x2="70" y2="50" stroke="#1f2937" stroke-width="4"/>
-<line x1="20" y1="50" x2="10" y2="20" stroke="#1f2937" stroke-width="4"/></svg>
-<span>C) Un ángulo más abierto que una esquina (más de 90º).</span>
-</div>`,
-          `<div class="flex flex-col items-center text-center gap-2">
-<svg width="90" height="70"><line x1="10" y1="50" x2="80" y2="50" stroke="#1f2937" stroke-width="4"/></svg>
-<span>D) Un ángulo que forma una línea recta (180º).</span>
-</div>`
-        ],
-        solucion: `<div class="flex flex-col items-center text-center gap-2">
-<svg width="90" height="70"><line x1="20" y1="50" x2="70" y2="50" stroke="#1f2937" stroke-width="4"/>
-<line x1="20" y1="50" x2="20" y2="10" stroke="#1f2937" stroke-width="4"/></svg>
-<span>B) Un ángulo como la esquina de un cuaderno (90º).</span>
-</div>`,
-        feedback: "Un ángulo recto mide 90º, como la esquina de un cuadrado."
-      },
+    function shuffleInPlace(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        const t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+      }
+      return arr;
+    }
 
-      { id: 7, enunciado: "Si una regla mide 23 centímetros, ¿cuántos milímetros mide?", tipo: "opcionMultiple",
-        opciones: ["A) 23 mm","B) 230 mm","C) 2.300 mm","D) 0,23 mm"], solucion: "B) 230 mm",
-        feedback: "1 cm = 10 mm → 23 cm = 230 mm." },
-
-      // NUEVO EJERCICIO (similar a Andalucía)
-      { id: 8,
-        enunciado:
-          "**EXCURSIONES EN BICICLETA 🚲**<br/><br/>" +
-          "Un grupo de amigos y amigas realiza **excursiones en bicicleta** durante los fines de semana.<br/>" +
-          "La semana pasada realizaron **4 excursiones**, como muestra esta tabla:<br/><br/>" +
-          "<div class='overflow-x-auto'><table class='w-full text-left border border-gray-200 rounded-lg overflow-hidden'>" +
-            "<thead class='bg-blue-50'><tr>" +
-              "<th class='p-2 border-b'>Día de la semana</th>" +
-              "<th class='p-2 border-b'>Metros recorridos</th>" +
-              "<th class='p-2 border-b'>Asistentes</th>" +
-            "</tr></thead>" +
-            "<tbody>" +
-              "<tr><td class='p-2 border-b'>Jueves</td><td class='p-2 border-b'>8.950</td><td class='p-2 border-b'>9</td></tr>" +
-              "<tr><td class='p-2 border-b'>Viernes</td><td class='p-2 border-b'>9.210</td><td class='p-2 border-b'>15</td></tr>" +
-              "<tr><td class='p-2 border-b'>Sábado</td><td class='p-2 border-b'>9.480</td><td class='p-2 border-b'>18</td></tr>" +
-              "<tr><td class='p-2'>Domingo</td><td class='p-2'>9.030</td><td class='p-2'>16</td></tr>" +
-            "</tbody></table></div><br/>" +
-          "La excursión del **sábado por la mañana** comenzó a las **9:30** y terminó a las **11:45**.<br/><br/>" +
-          "<span class='font-bold'>PREGUNTA 1:</span> Ordena los metros recorridos de <span class='font-bold'>mayor a menor</span>. " +
-          "Escribe los 4 números separados por guiones (ejemplo: 9.000 - 8.000 - 7.000 - 6.000).",
-        tipo: "completarConNumeros",
-        solucion: "9.480 - 9.210 - 9.030 - 8.950",
-        feedback: "Mayor a menor: 9.480 (sábado), 9.210 (viernes), 9.030 (domingo), 8.950 (jueves)." },
-
-      { id: 9,
-        enunciado: "<span class='font-bold'>PREGUNTA 2:</span> Marca los <span class='font-bold'>metros totales</span> que recorrieron en todas las excursiones de la semana pasada:",
-        tipo: "opcionMultiple",
-        opciones: ["A) 36.670","B) 36.680","C) 36.690","D) 36.700"],
-        solucion: "A) 36.670",
-        feedback: "8.950 + 9.210 + 9.480 + 9.030 = 36.670." }
-    
-,
-      {
-      id: 10,
-      enunciado: `**EXCURSIÓN DEL SÁBADO ⛰️**<br/><br/>
-      Observa los **4 relojes**. Con ellos, indica la **hora de inicio** y la **hora de final** de la excursión.<br/><br/>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 justify-items-center">
-        <button type="button" data-clock="A" class="clockCard text-center bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-md w-full max-w-xs transition-all hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300"> <svg width="170" height="170" viewBox="0 0 200 200" role="img" aria-label="Reloj A 9:30" class="select-none"> <defs> <radialGradient id="g_Reloj_A_9:30" cx="35%" cy="30%" r="70%"> <stop offset="0%" stop-color="#ffffff"/> <stop offset="75%" stop-color="#f8fafc"/> <stop offset="100%" stop-color="#eef2f7"/> </radialGradient> <filter id="s_Reloj_A_9:30" x="-20%" y="-20%" width="140%" height="140%"> <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.18"/> </filter> </defs> <circle cx="100" cy="100" r="92" fill="white" filter="url(#s_Reloj_A_9:30)"/> <circle cx="100" cy="100" r="86" fill="url(#g_Reloj_A_9:30)" stroke="#0f172a" stroke-width="4"/> <g><line x1='100.0' y1='30.0' x2='100.0' y2='20.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='135.0' y1='39.4' x2='140.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='160.6' y1='65.0' x2='169.3' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='170.0' y1='100.0' x2='180.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='160.6' y1='135.0' x2='169.3' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='135.0' y1='160.6' x2='140.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='100.0' y1='170.0' x2='100.0' y2='180.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='65.0' y1='160.6' x2='60.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='39.4' y1='135.0' x2='30.7' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='30.0' y1='100.0' x2='20.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='39.4' y1='65.0' x2='30.7' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='65.0' y1='39.4' x2='60.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/></g> <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" font-weight="700" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"> <text x="100" y="38" font-size="18">12</text> <text x="162" y="100" font-size="18">3</text> <text x="100" y="162" font-size="18">6</text> <text x="38" y="100" font-size="18">9</text> </g> <line x1="100" y1="100" x2="100.0" y2="162.0" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/> <line x1="100" y1="100" x2="59.4" y2="89.1" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/> <circle cx="100" cy="100" r="6" fill="#0f172a"/> </svg> <div class="font-bold mt-2">Reloj A</div></button>
-        <button type="button" data-clock="B" class="clockCard text-center bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-md w-full max-w-xs transition-all hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300"> <svg width="170" height="170" viewBox="0 0 200 200" role="img" aria-label="Reloj B 8:30" class="select-none"> <defs> <radialGradient id="g_Reloj_B_8:30" cx="35%" cy="30%" r="70%"> <stop offset="0%" stop-color="#ffffff"/> <stop offset="75%" stop-color="#f8fafc"/> <stop offset="100%" stop-color="#eef2f7"/> </radialGradient> <filter id="s_Reloj_B_8:30" x="-20%" y="-20%" width="140%" height="140%"> <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.18"/> </filter> </defs> <circle cx="100" cy="100" r="92" fill="white" filter="url(#s_Reloj_B_8:30)"/> <circle cx="100" cy="100" r="86" fill="url(#g_Reloj_B_8:30)" stroke="#0f172a" stroke-width="4"/> <g><line x1='100.0' y1='30.0' x2='100.0' y2='20.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='135.0' y1='39.4' x2='140.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='160.6' y1='65.0' x2='169.3' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='170.0' y1='100.0' x2='180.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='160.6' y1='135.0' x2='169.3' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='135.0' y1='160.6' x2='140.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='100.0' y1='170.0' x2='100.0' y2='180.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='65.0' y1='160.6' x2='60.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='39.4' y1='135.0' x2='30.7' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='30.0' y1='100.0' x2='20.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='39.4' y1='65.0' x2='30.7' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='65.0' y1='39.4' x2='60.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/></g> <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" font-weight="700" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"> <text x="100" y="38" font-size="18">12</text> <text x="162" y="100" font-size="18">3</text> <text x="100" y="162" font-size="18">6</text> <text x="38" y="100" font-size="18">9</text> </g> <line x1="100" y1="100" x2="100.0" y2="162.0" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/> <line x1="100" y1="100" x2="59.4" y2="110.9" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/> <circle cx="100" cy="100" r="6" fill="#0f172a"/> </svg> <div class="font-bold mt-2">Reloj B</div></button>
-        <button type="button" data-clock="C" class="clockCard text-center bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-md w-full max-w-xs transition-all hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300"> <svg width="170" height="170" viewBox="0 0 200 200" role="img" aria-label="Reloj C 11:45" class="select-none"> <defs> <radialGradient id="g_Reloj_C_11:45" cx="35%" cy="30%" r="70%"> <stop offset="0%" stop-color="#ffffff"/> <stop offset="75%" stop-color="#f8fafc"/> <stop offset="100%" stop-color="#eef2f7"/> </radialGradient> <filter id="s_Reloj_C_11:45" x="-20%" y="-20%" width="140%" height="140%"> <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.18"/> </filter> </defs> <circle cx="100" cy="100" r="92" fill="white" filter="url(#s_Reloj_C_11:45)"/> <circle cx="100" cy="100" r="86" fill="url(#g_Reloj_C_11:45)" stroke="#0f172a" stroke-width="4"/> <g><line x1='100.0' y1='30.0' x2='100.0' y2='20.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='135.0' y1='39.4' x2='140.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='160.6' y1='65.0' x2='169.3' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='170.0' y1='100.0' x2='180.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='160.6' y1='135.0' x2='169.3' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='135.0' y1='160.6' x2='140.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='100.0' y1='170.0' x2='100.0' y2='180.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='65.0' y1='160.6' x2='60.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='39.4' y1='135.0' x2='30.7' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='30.0' y1='100.0' x2='20.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='39.4' y1='65.0' x2='30.7' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='65.0' y1='39.4' x2='60.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/></g> <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" font-weight="700" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"> <text x="100" y="38" font-size="18">12</text> <text x="162" y="100" font-size="18">3</text> <text x="100" y="162" font-size="18">6</text> <text x="38" y="100" font-size="18">9</text> </g> <line x1="100" y1="100" x2="38.0" y2="100.0" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/> <line x1="100" y1="100" x2="94.5" y2="58.4" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/> <circle cx="100" cy="100" r="6" fill="#0f172a"/> </svg> <div class="font-bold mt-2">Reloj C</div></button>
-        <button type="button" data-clock="D" class="clockCard text-center bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-md w-full max-w-xs transition-all hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300"> <svg width="170" height="170" viewBox="0 0 200 200" role="img" aria-label="Reloj D 10:45" class="select-none"> <defs> <radialGradient id="g_Reloj_D_10:45" cx="35%" cy="30%" r="70%"> <stop offset="0%" stop-color="#ffffff"/> <stop offset="75%" stop-color="#f8fafc"/> <stop offset="100%" stop-color="#eef2f7"/> </radialGradient> <filter id="s_Reloj_D_10:45" x="-20%" y="-20%" width="140%" height="140%"> <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.18"/> </filter> </defs> <circle cx="100" cy="100" r="92" fill="white" filter="url(#s_Reloj_D_10:45)"/> <circle cx="100" cy="100" r="86" fill="url(#g_Reloj_D_10:45)" stroke="#0f172a" stroke-width="4"/> <g><line x1='100.0' y1='30.0' x2='100.0' y2='20.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='135.0' y1='39.4' x2='140.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='160.6' y1='65.0' x2='169.3' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='170.0' y1='100.0' x2='180.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='160.6' y1='135.0' x2='169.3' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='135.0' y1='160.6' x2='140.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='100.0' y1='170.0' x2='100.0' y2='180.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='65.0' y1='160.6' x2='60.0' y2='169.3' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='39.4' y1='135.0' x2='30.7' y2='140.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='30.0' y1='100.0' x2='20.0' y2='100.0' stroke='#111827' stroke-width='3' stroke-linecap='round'/><line x1='39.4' y1='65.0' x2='30.7' y2='60.0' stroke='#111827' stroke-width='2' stroke-linecap='round'/><line x1='65.0' y1='39.4' x2='60.0' y2='30.7' stroke='#111827' stroke-width='2' stroke-linecap='round'/></g> <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" font-weight="700" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"> <text x="100" y="38" font-size="18">12</text> <text x="162" y="100" font-size="18">3</text> <text x="100" y="162" font-size="18">6</text> <text x="38" y="100" font-size="18">9</text> </g> <line x1="100" y1="100" x2="38.0" y2="100.0" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/> <line x1="100" y1="100" x2="74.4" y2="66.7" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/> <circle cx="100" cy="100" r="6" fill="#0f172a"/> </svg> <div class="font-bold mt-2">Reloj D</div></button>
-      </div>
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-4">
-        <div class="font-bold text-blue-900 mb-1">Tu respuesta</div>
-        Haz clic en los <span class=\"font-bold\">2 relojes correctos</span>: uno para el <span class=\"font-bold\">inicio</span> (9:30) y otro para el <span class=\"font-bold\">final</span> (11:45). <span class=\"text-sm text-blue-900/80\">Seleccionados: <span id=\"selCount\">0</span>/2</span>
-      </div>`,
-      tipo: "seleccionarDosRelojes",
-      solucion: ["A","C"],
-      feedback: "Los relojes correctos son: Inicio (9:30) = Reloj A y Final (11:45) = Reloj C."
-    },
-      { id: 11,
-        enunciado:
-          "**EXCURSIONES EN BICICLETA 🚲 – GRÁFICO DE BARRAS**<br/><br/>" +
-          "Representa en el <span class='font-bold'>gráfico de barras</span> el <span class='font-bold'>número de asistentes</span> a las excursiones de cada día.<br/>" +
-          "Haz clic sobre cada barra para ir <span class='font-bold'>pintándola</span>. (<span class='font-semibold'>Shift</span> + clic para bajar).<br/><br/>" +
-          "<div class='bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900 text-sm'>" +
-          "<span class='font-bold'>Pista:</span> Los valores están entre 0 y 22 asistentes." +
-          "</div>",
-        tipo: "graficoBarras",
-        datos: {
-          maxY: 22,
-          dias: ["Jueves","Viernes","Sábado","Domingo"],
-          valores: { "Jueves": 9, "Viernes": 15, "Sábado": 18, "Domingo": 16 }
-        },
-        solucion: { "Jueves": "9", "Viernes": "15", "Sábado": "18", "Domingo": "16" },
-        feedback: "Las barras correctas son: Jueves 9, Viernes 15, Sábado 18 y Domingo 16 asistentes."
-      }];
-
-    // ---------------- STATE ----------------
-    const state = {
-      showLogin: true,
-      showConfirm: false,
-      submitted: false,
-      showReview: false,
-      currentIndex: 0,
-      studentName: "",
-      password: "",
-      completionDate: "",
-      answers: {}
+    // ---- Colores/etiquetas ----
+    const CAT_COLOR = {
+      verbo: 'var(--c-verbo)',
+      sust_propio: 'var(--c-propio)',
+      sust_comun: 'var(--c-comun)',
+      adjetivo: 'var(--c-adjetivo)',
+      pron_personal: 'var(--c-per)',
+      pron_demostrativo: 'var(--c-dem)',
+      det_articulo: 'var(--c-art)',
+      preposicion: 'var(--c-prep)'
     };
 
-    const app = document.getElementById("app");
+    const CAT_LABEL = {
+      verbo: 'VERBO',
+      sust_propio: 'SUST. PROPIO',
+      sust_comun: 'SUST. COMÚN',
+      adjetivo: 'ADJETIVO',
+      pron_personal: 'PRON. PERSONAL',
+      pron_demostrativo: 'PRON. DEMOSTRATIVO',
+      det_articulo: 'DET. ARTÍCULO',
+      preposicion: 'PREPOSICIÓN'
+    };
 
-    // ---------------- HELPERS ----------------
-    function mdToHtml(text) {
-      // bold **...**
-      return (text || "").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    }
+    const EX3_COLOR = { sujeto:'#60a5fa', verbo:'#f59e0b', predicado:'#34d399' };
 
-    function showAlert(title, message) {
-      const overlay = document.createElement("div");
-      overlay.className = "fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50";
-      overlay.innerHTML = `
-        <div class="bg-white rounded-lg p-6 max-w-sm mx-auto shadow-xl text-center">
-          <p class="text-xl font-semibold text-gray-800 mb-4">${title}</p>
-          <p class="text-gray-700 mb-6">${message}</p>
-          <button class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">OK</button>
-        </div>`;
-      document.body.appendChild(overlay);
-      overlay.querySelector("button").addEventListener("click", () => overlay.remove());
-    }
+    // ============================
+    // MULTIFICHAS
+    // ============================
 
-    function isAnswered(q) {
-      const a = state.answers[q.id];
-      if (q.tipo === "completarCocienteResto") {
-        return a && a.cociente !== "" && a.resto !== "";
-      }
-      if (q.tipo === "horaExcursion") {
-        return a && a.inicio !== "" && a.final !== "";
-      }
-      if (q.tipo === "seleccionarDosRelojes") {
-        return Array.isArray(a) && a.length === 2;
-      }
-      if (q.tipo === "graficoBarras") {
-        return a && typeof a === "object" && ["Jueves","Viernes","Sábado","Domingo"].every(d => String(a[d] ?? "") !== "");
-      }
-      return a !== undefined && a !== null && a !== "";
-    }
-
-    function calcScore() {
-      let c = 0;
-      for (const q of questions) {
-        const a = state.answers[q.id];
-
-        if (q.tipo === "completarCocienteResto") {
-          if (a && a.cociente === q.solucion.cociente && a.resto === q.solucion.resto) c++;
-          continue;
+    const PAGES = {
+      1: {
+        enabled: true,
+        title: 'GRAMÁTICA 6',
+        pdfTitle: 'Gramática 6',
+        words: [
+          { id:'w_baloncesto', text:'BALONCESTO' },
+          { id:'w_rapido', text:'RÁPIDO' },
+          { id:'w_encesto', text:'ENCESTÓ' },
+          { id:'w_jordan', text:'JORDAN' },
+          { id:'w_el', text:'ÉL' }
+        ],
+        key: {
+          ex1Cats: {
+            w_baloncesto:'sust_comun',
+            w_rapido:'adjetivo',
+            w_encesto:'verbo',
+            w_jordan:'sust_propio',
+            w_el:'pron_personal'
+          },
+          commonNouns: {
+            w_baloncesto:{ genero:'masculino', numero:'singular' }
+          },
+          verbTimeInSentence: {
+            w_encesto:'pasado'
+          },
+          verbForms: {
+            w_encesto:{ infinitivo:'encestar', gerundio:'encestando', participio:'encestado', conjugacion:'primera' }
+          },
+          syl: {
+            s_w_baloncesto:{ joined:'baloncesto', parts:['ba','lon','ces','to'], count:4 },
+            s_w_encesto:{ joined:'encesto', parts:['en','ces','to'], count:3 },
+            s_w_rapido:{ joined:'rapido', parts:['ra','pi','do'], count:3 },
+            s_w_jordan:{ joined:'jordan', parts:['jor','dan'], count:2 }
+          },
+          accent: {
+            a_w_baloncesto:'llana',
+            a_w_encesto:'aguda',
+            a_w_rapido:'esdrujula',
+            a_w_jordan:'llana'
+          },
+          sentence: 'MICHAEL JORDAN ENCESTÓ RÁPIDO EN EL PARTIDO DE BALONCESTO DE AYER',
+          ex3Tokens: ['MICHAEL','JORDAN','ENCESTÓ','RÁPIDO','EN','EL','PARTIDO','DE','BALONCESTO','DE','AYER'],
+          ex3Words: {
+            ex3_1:'sujeto',
+            ex3_2:'sujeto',
+            ex3_3:'predicado',
+            ex3_4:'predicado',
+            ex3_5:'predicado',
+            ex3_6:'predicado',
+            ex3_7:'predicado',
+            ex3_8:'predicado',
+            ex3_9:'predicado',
+            ex3_10:'predicado',
+            ex3_11:'predicado'
+          },
+          ex3Polarity: 'afirmativa'
         }
+      },
 
-        if (q.tipo === "horaExcursion") {
-          if (a && a.inicio === q.solucion.inicio && a.final === q.solucion.final) c++;
-          continue;
+      2: {
+        enabled: true,
+        title: 'GRAMÁTICA 7',
+        pdfTitle: 'Gramática 7',
+        words: [
+          { id:'w_colorido', text:'COLORIDO' },
+          { id:'w_epoca', text:'ÉPOCA' },
+          { id:'w_picasso', text:'PICASSO' },
+          { id:'w_ella', text:'ELLA' },
+          { id:'w_pinta', text:'PINTA' }
+        ],
+        key: {
+          ex1Cats: {
+            w_colorido:'adjetivo',
+            w_epoca:'sust_comun',
+            w_picasso:'sust_propio',
+            w_ella:'pron_personal',
+            w_pinta:'verbo'
+          },
+          commonNouns: {
+            w_epoca:{ genero:'femenino', numero:'singular' }
+          },
+          verbTimeInSentence: {
+            w_pinta:'presente'
+          },
+          verbForms: {
+            w_pinta:{ infinitivo:'pintar', gerundio:'pintando', participio:'pintado', conjugacion:'primera' }
+          },
+          syl: {
+            s_w_colorido:{ joined:'colorido', parts:['co','lo','ri','do'], count:4 },
+            s_w_epoca:{ joined:'epoca', parts:['e','po','ca'], count:3 },
+            s_w_picasso:{ joined:'picasso', parts:['pi','cas','so'], count:3 },
+            s_w_pinta:{ joined:'pinta', parts:['pin','ta'], count:2 }
+          },
+          accent: {
+            a_w_colorido:'llana',
+            a_w_epoca:'esdrujula',
+            a_w_picasso:'llana',
+            a_w_pinta:'llana'
+          },
+          sentence: 'ELLA PINTA LOS CUADROS IGUAL QUE PABLO PICASSO',
+          ex3Tokens: ['ELLA','PINTA','LOS','CUADROS','IGUAL','QUE','PABLO','PICASSO'],
+          ex3Words: {
+            ex3_1:'sujeto',
+            ex3_2:'predicado',
+            ex3_3:'predicado',
+            ex3_4:'predicado',
+            ex3_5:'predicado',
+            ex3_6:'predicado',
+            ex3_7:'predicado',
+            ex3_8:'predicado'
+          },
+          ex3Polarity: 'afirmativa'
         }
+      },
 
-        if (q.tipo === "seleccionarDosRelojes") {
-          if (Array.isArray(a) && Array.isArray(q.solucion)) {
-            const ua = [...a].sort().join("|");
-            const sa = [...q.solucion].sort().join("|");
-            if (ua === sa) c++;
+      3: {
+        enabled: true,
+        title: 'GRAMÁTICA 8',
+        pdfTitle: 'Gramática 8',
+        words: [
+          { id:'w_cientifico', text:'CIENTÍFICO' },
+          { id:'w_descubrio', text:'DESCUBRIÓ' },
+          { id:'w_blanco', text:'BLANCO' },
+          { id:'w_vosotros', text:'VOSOTROS' },
+          { id:'w_einstein', text:'EINSTEIN' }
+        ],
+        key: {
+          ex1Cats: {
+            w_cientifico:'adjetivo',
+            w_descubrio:'verbo',
+            w_blanco:'adjetivo',
+            w_vosotros:'pron_personal',
+            w_einstein:'sust_propio'
+          },
+          verbTimeInSentence: {
+            w_descubrio:'pasado'
+          },
+          verbForms: {
+            w_descubrio:{ infinitivo:'descubrir', gerundio:'descubriendo', participio:'descubierto', conjugacion:'tercera' }
+          },
+          syl: {
+            s_w_cientifico:{ joined:'cientifico', parts:['cien','ti','fi','co'], count:4 },
+            s_w_descubrio:{ joined:'descubrio', parts:['des','cu','brio'], count:3 },
+            s_w_blanco:{ joined:'blanco', parts:['blan','co'], count:2 },
+            s_w_einstein:{ joined:'einstein', parts:['eins','tein'], count:2 }
+          },
+          accent: {
+            a_w_cientifico:'esdrujula',
+            a_w_descubrio:'aguda',
+            a_w_blanco:'llana',
+            a_w_einstein:'llana'
+          },
+          sentence: 'ALBERT EINSTEIN DESCUBRIÓ GRANDES TEORÍAS',
+          ex3Tokens: ['ALBERT','EINSTEIN','DESCUBRIÓ','GRANDES','TEORÍAS'],
+          ex3Words: {
+            ex3_1:'sujeto',
+            ex3_2:'sujeto',
+            ex3_3:'predicado',
+            ex3_4:'predicado',
+            ex3_5:'predicado'
+          },
+          ex3Polarity: 'afirmativa'
+        }
+      },
+
+      4: {
+        enabled: true,
+        title: 'GRAMÁTICA 9',
+        pdfTitle: 'Gramática 9',
+        words: [
+          { id:'w_tadeo', text:'TADEO' },
+          { id:'w_grandes', text:'GRANDES' },
+          { id:'w_fosiles', text:'FÓSILES' },
+          { id:'w_el', text:'ÉL' },
+          { id:'w_encuentra', text:'ENCUENTRA' }
+        ],
+        key: {
+          ex1Cats: {
+            w_tadeo:'sust_propio',
+            w_grandes:'adjetivo',
+            w_fosiles:'sust_comun',
+            w_el:'pron_personal',
+            w_encuentra:'verbo'
+          },
+          commonNouns: {
+            w_fosiles:{ genero:'masculino', numero:'plural' }
+          },
+          verbTimeInSentence: {
+            w_encuentra:'presente'
+          },
+          verbForms: {
+            w_encuentra:{ infinitivo:'encontrar', gerundio:'encontrando', participio:'encontrado', conjugacion:'primera' }
+          },
+          syl: {
+            s_w_tadeo:{ joined:'tadeo', parts:['ta','de','o'], count:3 },
+            s_w_grandes:{ joined:'grandes', parts:['gran','des'], count:2 },
+            s_w_fosiles:{ joined:'fosiles', parts:['fo','si','les'], count:3 },
+            s_w_encuentra:{ joined:'encuentra', parts:['en','cuen','tra'], count:3 }
+          },
+          accent: {
+            a_w_tadeo:'llana',
+            a_w_grandes:'llana',
+            a_w_fosiles:'esdrujula',
+            a_w_encuentra:'llana'
+          },
+          sentence: 'TADEO JONES ENCUENTRA MUCHOS FÓSILES EN SU ÚLTIMA PELÍCULA',
+          ex3Tokens: ['TADEO','JONES','ENCUENTRA','MUCHOS','FÓSILES','EN','SU','ÚLTIMA','PELÍCULA'],
+          ex3Words: {
+            ex3_1:'sujeto',
+            ex3_2:'sujeto',
+            ex3_3:'predicado',
+            ex3_4:'predicado',
+            ex3_5:'predicado',
+            ex3_6:'predicado',
+            ex3_7:'predicado',
+            ex3_8:'predicado',
+            ex3_9:'predicado'
+          },
+          ex3Polarity: 'afirmativa'
+        }
+      },
+
+      5: {
+        enabled: true,
+        title: 'GRAMÁTICA 10',
+        pdfTitle: 'Gramática 10',
+        words: [
+          { id:'w_platanos', text:'PLÁTANOS' },
+          { id:'w_canarias', text:'CANARIAS' },
+          { id:'w_comereis', text:'COMERÉIS' },
+          { id:'w_amarillos', text:'AMARILLOS' },
+          { id:'w_vosotros', text:'VOSOTROS' }
+        ],
+        key: {
+          ex1Cats: {
+            w_platanos:'sust_comun',
+            w_canarias:'sust_propio',
+            w_comereis:'verbo',
+            w_amarillos:'adjetivo',
+            w_vosotros:'pron_personal'
+          },
+          commonNouns: {
+            w_platanos:{ genero:'masculino', numero:'plural' }
+          },
+          verbTimeInSentence: {
+            w_comereis:'futuro'
+          },
+          verbForms: {
+            w_comereis:{ infinitivo:'comer', gerundio:'comiendo', participio:'comido', conjugacion:'segunda' }
+          },
+          syl: {
+            s_w_platanos:{ joined:'platanos', parts:['plá','ta','nos'], count:3 },
+            s_w_comereis:{ joined:'comereis', parts:['co','me','réis'], count:3 },
+            s_w_amarillos:{ joined:'amarillos', parts:['a','ma','ri','llos'], count:4 },
+            s_w_canarias:{ joined:'canarias', parts:['ca','na','rias'], count:3 }
+          },
+          accent: {
+            a_w_platanos:'esdrujula',
+            a_w_comereis:'aguda',
+            a_w_amarillos:'llana',
+            a_w_canarias:'llana'
+          },
+          sentence: 'VOSOTROS COMERÉIS PLÁTANOS AMARILLOS EN CANARIAS',
+          ex3Tokens: ['VOSOTROS','COMERÉIS','PLÁTANOS','AMARILLOS','EN','CANARIAS'],
+          ex3Words: {
+            ex3_1:'sujeto',
+            ex3_2:'predicado',
+            ex3_3:'predicado',
+            ex3_4:'predicado',
+            ex3_5:'predicado',
+            ex3_6:'predicado'
+          },
+          ex3Polarity: 'afirmativa'
+        }
+      }
+    };
+
+    let currentPage = 1;
+    let WORDS = [];
+    let KEY = {};
+    let EX3W = [];
+
+    // ---- Estado ----
+    let activeCat = null; // SIN categoría al iniciar
+    let ex3Active = 'sujeto';
+    const state = { cats:{}, nounDetails:{}, verbDetails:{}, verbForms:{}, ex3:{}, ex3VerbMarks:{} };
+    let isShowingSolutions = false;
+    let attemptedSnapshot = null;
+
+    // ============================
+    // Renderizadores
+    // ============================
+
+    function setActiveCat(cat){
+      activeCat = cat;
+      document.querySelectorAll('#palette .palBtn').forEach((b)=>{
+        b.classList.toggle('active', !!cat && b.dataset.cat === cat);
+      });
+    }
+
+    function paintWord(wordId, cat){
+      state.cats[wordId] = cat;
+      if(cat !== 'sust_comun') delete state.nounDetails[wordId];
+      if(cat !== 'verbo'){
+        delete state.verbDetails[wordId];
+        delete state.verbForms[wordId];
+      }
+      updatePaintUI();
+      renderDynamicDetails();
+    }
+
+    function renderWords(){
+      const box = $('wordsBox');
+      box.innerHTML = '';
+      for(const w of WORDS){
+        const el = document.createElement('div');
+        el.className = 'w';
+        el.id = w.id;
+        el.textContent = w.text;
+        const sm = document.createElement('small');
+        sm.textContent = '';
+        el.appendChild(sm);
+        el.addEventListener('click', ()=>{
+          if(!activeCat){
+            msg('Primero elige una categoría para clasificar.');
+            return;
           }
-          continue;
-        }
-        if (q.tipo === "graficoBarras") {
-          if (a && typeof a === "object") {
-            const okAll = Object.keys(q.solucion).every(k => String(a[k] ?? "") === String(q.solucion[k]));
-            if (okAll) c++;
-          }
-          continue;
-        }
-
-        if (a === q.solucion) c++;
+          paintWord(w.id, activeCat);
+          msg('');
+        });
+        box.appendChild(el);
       }
-      return c;
+      updatePaintUI();
     }
 
-    function feedbackText(score) {
-      if (score === questions.length) return "¡Felicidades! Has acertado todas las preguntas. ¡Eres un/a campeón/a!";
-      if (score >= questions.length / 2) return `¡Buen trabajo! Has acertado ${score} de ${questions.length} preguntas. ¡Sigue así!`;
-      return `Puedes mejorar. Has acertado ${score} de ${questions.length} preguntas. ¡Repasa y lo conseguirás!`;
+    function updatePaintUI(){
+      for(const w of WORDS){
+        const el = $(w.id);
+        if(!el) continue;
+        const cat = state.cats[w.id];
+        const sm = el.querySelector('small');
+
+        if(!cat){
+          el.style.background = '#fff';
+          el.style.color = 'inherit';
+          el.style.borderColor = 'var(--line)';
+          if(sm) sm.textContent = '';
+        }else{
+          const textDark = (cat === 'sust_comun' || cat === 'pron_personal' || cat === 'det_articulo');
+          el.style.background = CAT_COLOR[cat];
+          el.style.color = textDark ? '#111827' : '#ffffff';
+          el.style.borderColor = 'rgba(0,0,0,.12)';
+          if(sm){
+            sm.textContent = CAT_LABEL[cat];
+            sm.style.color = textDark ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.85)';
+          }
+        }
+        el.classList.remove('markGood','markBad');
+      }
     }
 
-    function nowES() {
-      return new Date().toLocaleDateString('es-ES', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    function renderDynamicDetails(){
+      // Sustantivos comunes
+      const commonIds = Object.entries(state.cats).filter(([_,v])=>v==='sust_comun').map(([k])=>k);
+      $('nounsList').innerHTML = '';
+      $('noNouns').style.display = commonIds.length ? 'none' : 'block';
+
+      for(const wid of commonIds){
+        const w = WORDS.find(x=>x.id===wid);
+        const wrap = document.createElement('div');
+        wrap.className = 'box';
+        wrap.style.borderStyle = 'dashed';
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '1000';
+        title.textContent = '• ' + (w ? w.text : wid);
+        wrap.appendChild(title);
+
+        const two = document.createElement('div');
+        two.className = 'inline2';
+        two.style.marginTop = '10px';
+
+        const selG = document.createElement('select');
+        selG.id = 'g_' + wid;
+        selG.innerHTML = '<option value="">Género...</option><option>Femenino</option><option>Masculino</option>';
+
+        const selN = document.createElement('select');
+        selN.id = 'n_' + wid;
+        selN.innerHTML = '<option value="">Número...</option><option>Singular</option><option>Plural</option>';
+
+        const st = state.nounDetails[wid] || {};
+        if(st.genero) selG.value = st.genero;
+        if(st.numero) selN.value = st.numero;
+
+        selG.addEventListener('change', ()=>{ state.nounDetails[wid] = state.nounDetails[wid]||{}; state.nounDetails[wid].genero = selG.value; });
+        selN.addEventListener('change', ()=>{ state.nounDetails[wid] = state.nounDetails[wid]||{}; state.nounDetails[wid].numero = selN.value; });
+
+        two.appendChild(selG);
+        two.appendChild(selN);
+        wrap.appendChild(two);
+        $('nounsList').appendChild(wrap);
+      }
+
+      // Verbos
+      const verbIds = Object.entries(state.cats).filter(([_,v])=>v==='verbo').map(([k])=>k);
+      $('verbsList').innerHTML = '';
+      $('noVerbs').style.display = verbIds.length ? 'none' : 'block';
+
+      for(const wid of verbIds){
+        const w = WORDS.find(x=>x.id===wid);
+        const wrap = document.createElement('div');
+        wrap.className = 'box';
+        wrap.style.borderStyle = 'dashed';
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '1000';
+        title.textContent = '• ' + (w ? w.text : wid);
+        wrap.appendChild(title);
+
+        const selT = document.createElement('select');
+        selT.id = 't_' + wid;
+        selT.innerHTML = '<option value="">Tiempo...</option><option>Presente</option><option>Pasado</option><option>Futuro</option>';
+
+        const st = state.verbDetails[wid] || {};
+        if(st.tiempo) selT.value = st.tiempo;
+
+        selT.addEventListener('change', ()=>{ state.verbDetails[wid] = state.verbDetails[wid]||{}; state.verbDetails[wid].tiempo = selT.value; });
+
+        wrap.appendChild(selT);
+        $('verbsList').appendChild(wrap);
+      }
+
+      renderVerbForms(verbIds);
     }
 
-    // ---------------- RENDER ----------------
-    function render() {
-      if (state.showLogin) return renderLogin();
-      if (state.showConfirm) return renderConfirm();
-      if (state.showReview) return renderReview();
-      return renderTest();
+    function renderVerbForms(verbIds){
+      const formsWrap = $('formsWrap');
+      formsWrap.innerHTML = '';
+      if(!verbIds.length) return;
+
+      for(const wid of verbIds){
+        const cfg = (KEY.verbForms && KEY.verbForms[wid]) ? KEY.verbForms[wid] : null;
+        const w = WORDS.find(x=>x.id===wid);
+
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.style.borderStyle = 'dashed';
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '1000';
+        title.textContent = 'Verbo: ' + (w ? w.text : wid);
+        box.appendChild(title);
+
+        state.verbForms[wid] = state.verbForms[wid] || {};
+
+        // Orden de las formas no personales
+        // - Por defecto: aleatorio (estable durante la sesión)
+        // - Si la ficha define KEY.formsOrder: usa ese orden fijo
+        const baseKinds = ['infinitivo','gerundio','participio'];
+
+        if(Array.isArray(KEY.formsOrder) && KEY.formsOrder.length === 3){
+          state.verbForms[wid].orderKinds = KEY.formsOrder.slice();
+        }else{
+          if(!Array.isArray(state.verbForms[wid].orderKinds) || state.verbForms[wid].orderKinds.length !== 3){
+            state.verbForms[wid].orderKinds = shuffleInPlace(baseKinds.slice());
+          }
+        }
+
+        const kinds = state.verbForms[wid].orderKinds;
+        const slots = kinds.map((kind, idx)=>({
+          id: 'f' + (idx+1) + '_' + wid,
+          kind,
+          word: (cfg && cfg[kind]) ? cfg[kind] : ''
+        }));
+        state.verbForms[wid].slots = slots;
+
+        for(const f of slots){
+          const line = document.createElement('div');
+          line.className = 'inline2';
+          line.style.alignItems = 'center';
+
+          const left = document.createElement('div');
+          left.className = 'sentence';
+          left.style.textAlign = 'left';
+          left.style.fontSize = '16px';
+          left.textContent = f.word ? f.word.toUpperCase() : '—';
+
+          const sel = document.createElement('select');
+          sel.id = f.id;
+          sel.innerHTML = '<option value="">¿Qué es?...</option><option>Infinitivo</option><option>Gerundio</option><option>Participio</option>';
+          if(state.verbForms[wid][f.id]) sel.value = state.verbForms[wid][f.id];
+
+          sel.addEventListener('change', ()=>{ state.verbForms[wid][f.id] = sel.value; renderVerbForms(verbIds); });
+
+          line.appendChild(left);
+          line.appendChild(sel);
+          box.appendChild(line);
+        }
+
+        const chosen = state.verbForms[wid] || {};
+        const infinitiveChosen = Object.keys(chosen).some(k=>strip(chosen[k])==='infinitivo');
+
+        if(infinitiveChosen){
+          const wrap2 = document.createElement('div');
+          wrap2.style.marginTop = '10px';
+
+          const label = document.createElement('div');
+          label.className = 'mini';
+          label.innerHTML = '<b>Infinitivo</b>: indica la conjugación';
+
+          const selC = document.createElement('select');
+          selC.id = 'conj_' + wid;
+          selC.innerHTML = [
+            '<option value="">Conjugación...</option>',
+            '<option value="primera">1ª (-ar)</option>',
+            '<option value="segunda">2ª (-er)</option>',
+            '<option value="tercera">3ª (-ir)</option>'
+          ].join('');
+
+          const prev = state.verbForms[wid].conjugacionPick || '';
+          if(prev) selC.value = prev;
+
+          selC.addEventListener('change', ()=>{ state.verbForms[wid].conjugacionPick = selC.value; });
+
+          wrap2.appendChild(label);
+          wrap2.appendChild(selC);
+          box.appendChild(wrap2);
+        }
+
+        formsWrap.appendChild(box);
+      }
     }
 
-    function renderLogin() {
-      app.innerHTML = `
-        <div class="min-h-screen bg-gray-100 flex items-center justify-center font-sans p-4 sm:p-8">
-          <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col lg:flex-row">
-            <div class="relative w-full lg:w-1/2 bg-blue-700 text-white p-8 sm:p-12 flex flex-col justify-center items-start">
-              <div class="absolute inset-0 bg-gradient-to-br from-blue-700 to-blue-900 opacity-90"></div>
-              <div class="relative z-10">
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4 leading-tight">
-                  SIMULADOR DE EVALUACIÓN DE DIAGNÓSTICO.
-                </h1>
-                <p class="text-base sm:text-lg lg:text-xl leading-relaxed">
-                  Estás a punto de empezar la simulación de Evaluación de Diagnóstico. Este procedimiento permitirá mejorar tu nivel de competencia en matemáticas. No te preocupes, el resultado no afectará a tus calificaciones.
-                </p>
-                <p class="text-base sm:text-lg lg:text-xl leading-relaxed mt-4">
-                  No obstante, tu papel en esta evaluación es de vital importancia, puesto que con tu esfuerzo el sistema educativo contará con evidencias para identificar fortalezas y puntos de mejora. Por lo tanto, te animamos a que des lo mejor de ti y te esfuerces al máximo.
-                </p>
-                <p class="text-lg sm:text-xl lg:text-2xl font-bold mt-6">
-                  ¡Buena suerte y adelante!
-                </p>
-              </div>
-            </div>
+    // Ejercicio 2
+    function renderExercise2(){
+      $('practiceWords').innerHTML = '';
+      $('syllablesBox').innerHTML = '';
+      $('accentBox').innerHTML = '';
 
-            <div class="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center items-center bg-white">
-              <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-8">
-                Iniciar sesión en TAO
-              </h2>
-              <div class="w-full max-w-sm">
-                <div class="mb-6">
-                  <label class="block text-gray-700 text-sm font-medium mb-2">Tu Nombre</label>
-                  <input id="studentName" type="text"
-                    class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    placeholder="Escribe aquí tu nombre" />
-                </div>
+      for(const w of WORDS){
+        const p = document.createElement('div');
+        p.className = 'sentence';
+        p.textContent = w.text;
+        $('practiceWords').appendChild(p);
 
-                <div class="mb-6">
-                  <label class="block text-gray-700 text-sm font-medium mb-2">Nombre de usuario</label>
-                  <input type="text"
-                    class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    placeholder="Escribe aquí" />
-                </div>
+        const wrap = document.createElement('div');
+        wrap.className = 'box';
+        wrap.style.borderStyle = 'dashed';
 
-                <div class="mb-8">
-                  <label class="block text-gray-700 text-sm font-medium mb-2">Contraseña</label>
-                  <input id="password" type="password"
-                    class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    placeholder="Escribe aquí 123456" />
-                </div>
+        const mini = document.createElement('div');
+        mini.className = 'mini';
+        mini.innerHTML = '<b>' + escapeHtml(w.text) + '</b> · Nº de sílabas';
 
-                <button id="loginBtn"
-                  class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200 shadow-md">
-                  INICIAR SESIÓN
-                </button>
-                <button id="worksheetBtnLogin"
-                  class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200 shadow-md">
-                  VERSIÓN IMPRIMIBLE
-                </button>
-                <p class="text-gray-500 text-sm mt-3">
-                  Documento listo para trabajar directamente en papel.
-                </p>
-              </div>
+        const top = document.createElement('div');
+        top.className = 'inline2';
 
-              <p class="text-gray-500 text-xs mt-12">
-                © 2013 - 2025. Open Assessment Technologies S.A. Todos los derechos reservados.
-              </p>
-            </div>
-          </div>
-        </div>
-      `;
+        const sel = document.createElement('select');
+        sel.id = 'k_' + w.id;
+        sel.innerHTML = '<option value="">Selecciona...</option>' +
+          '<option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>';
 
-      const nameEl = document.getElementById("studentName");
-      const passEl = document.getElementById("password");
-      const btn = document.getElementById("loginBtn");
+        const hint = document.createElement('div');
+        hint.className = 'mini';
+        hint.style.margin = '0';
+        hint.style.alignSelf = 'center';
+        hint.textContent = 'Escribe las sílabas';
 
-      btn.addEventListener("click", () => {
-        state.studentName = nameEl.value || "";
-        state.password = passEl.value || "";
-        if (!state.studentName.trim()) return showAlert("Error", "Por favor, introduce tu nombre.");
-        if (state.password !== "123456") return showAlert("Error", "Contraseña incorrecta.");
-        state.showLogin = false;
-        render();
+        const holder = document.createElement('div');
+        holder.id = 'syll_' + w.id;
+        holder.className = 'inline3';
+        holder.style.marginTop = '10px';
+
+        sel.addEventListener('change', ()=>renderSyllableInputs(w.id));
+
+        top.appendChild(sel);
+        top.appendChild(hint);
+        wrap.appendChild(mini);
+        wrap.appendChild(top);
+        wrap.appendChild(holder);
+        $('syllablesBox').appendChild(wrap);
+
+        const acc = document.createElement('select');
+        acc.id = 'a_' + w.id;
+        acc.innerHTML = '<option value="">' + escapeHtml(w.text) + ' · Selecciona...</option>' +
+          '<option>Aguda</option><option>Llana</option><option>Esdrújula</option>';
+        $('accentBox').appendChild(acc);
+      }
+    }
+
+    function renderSyllableInputs(wordId){
+      const sel = $('k_' + wordId);
+      const holder = $('syll_' + wordId);
+      holder.innerHTML = '';
+      const n = parseInt((sel && sel.value) ? sel.value : '0', 10);
+      if(!n || n < 1) return;
+
+      holder.classList.remove('inline2','inline3');
+      if(n <= 2) holder.classList.add('inline2');
+      else holder.classList.add('inline3');
+
+      for(let i=1;i<=n;i++){
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.id = 's_' + wordId + '_' + i;
+        inp.placeholder = 'Sílaba ' + i;
+        holder.appendChild(inp);
+      }
+    }
+
+    // Ejercicio 3
+    function setEx3Active(cat){
+      ex3Active = cat;
+      document.querySelectorAll('#ex3Palette .palBtn').forEach((b)=>{
+        b.classList.toggle('active', b.dataset.ex3 === cat);
+      });
+    }
+
+    // Verbo = borde (persistente) · Sujeto/Predicado = relleno
+    function paintEx3(wordId, cat){
+      if(cat === 'verbo'){
+        if(state.ex3VerbMarks[wordId]) delete state.ex3VerbMarks[wordId];
+        else state.ex3VerbMarks[wordId] = true;
+      }else{
+        if(state.ex3[wordId] === cat) delete state.ex3[wordId];
+        else state.ex3[wordId] = cat;
+      }
+      updateEx3UI();
+    }
+
+    function renderEx3(){
+      $('sentenceText').textContent = KEY.sentence || '';
+      const box = $('ex3Box');
+      box.innerHTML = '';
+      for(const w of EX3W){
+        const el = document.createElement('div');
+        el.className = 'w';
+        el.id = w.id;
+        el.textContent = w.text;
+        const sm = document.createElement('small');
+        sm.textContent = '';
+        el.appendChild(sm);
+        el.addEventListener('click', ()=>paintEx3(w.id, ex3Active));
+        box.appendChild(el);
+      }
+      updateEx3UI();
+    }
+
+    function updateEx3UI(){
+      for(const w of EX3W){
+        const el = $(w.id);
+        if(!el) continue;
+        const role = state.ex3[w.id];
+        const isVerbMarked = !!state.ex3VerbMarks[w.id];
+        const sm = el.querySelector('small');
+
+        // Reset
+        el.style.background = '#fff';
+        el.style.color = 'inherit';
+        el.style.borderColor = 'var(--line)';
+        el.style.borderWidth = '2px';
+        if(sm) sm.textContent = '';
+
+        // Relleno
+        if(role === 'sujeto'){
+          el.style.background = EX3_COLOR.sujeto;
+          el.style.color = '#111827';
+          if(sm) sm.textContent = 'SUJETO';
+        }
+        if(role === 'predicado'){
+          el.style.background = EX3_COLOR.predicado;
+          el.style.color = '#111827';
+          if(sm) sm.textContent = 'PREDICADO';
+        }
+
+        // Borde de verbo (se mantiene incluso si es predicado)
+        if(isVerbMarked){
+          el.style.borderColor = EX3_COLOR.verbo;
+          el.style.borderWidth = '4px';
+          if(sm) sm.textContent = (sm.textContent ? sm.textContent + ' · VERBO' : 'VERBO');
+        }
+
+        el.classList.remove('markGood','markBad');
+      }
+    }
+
+    // ============================
+    // Corrección
+    // ============================
+
+    function checkSyl(wordId){
+      const sel = $('k_' + wordId);
+      const chosen = safe(sel && sel.value);
+      const n = parseInt(chosen ? chosen : '0', 10);
+      const key = (KEY.syl || {})['s_' + wordId];
+
+      if(!key){ setMark(sel, null); return true; }
+
+      // 1) Corrige el número de sílabas
+      const countOk = n === key.count;
+      setMark(sel, countOk);
+
+      // 2) Corrige cada sílaba por separado (en orden)
+      const expectedParts = (key.parts || []).map(p=>strip(p));
+      const providedParts = [];
+      if(n && n > 0){
+        for(let i=1;i<=n;i++){
+          const inp = $('s_' + wordId + '_' + i);
+          providedParts.push(inp ? strip(inp.value) : '');
+        }
+      }
+
+      const m = Math.max(expectedParts.length, providedParts.length);
+      let allPartsOk = true;
+      for(let i=1;i<=m;i++){
+        const inp = $('s_' + wordId + '_' + i);
+        const exp = expectedParts[i-1];
+        const got = providedParts[i-1];
+
+        if(inp){
+          const ok = (!!exp) && (got === exp);
+          setMark(inp, ok);
+          allPartsOk = allPartsOk && ok;
+        }else{
+          if(exp) allPartsOk = false;
+        }
+      }
+
+      // 3) Validación global de unión
+      const joinedOk = (providedParts.join('') === strip(key.joined));
+      return countOk && allPartsOk && joinedOk;
+    }
+
+    function checkSelectAccent(wordId){
+      const el = $('a_' + wordId);
+      const right = (KEY.accent || {})['a_' + wordId];
+      if(!right){ setMark(el, null); return true; }
+      const ok = strip(el && el.value) === right;
+      setMark(el, ok);
+      return ok;
+    }
+
+    function checkEx3(){
+      let okWords = true;
+      for(const w of EX3W){
+        const el = $(w.id);
+        const got = state.ex3[w.id] || '';
+        const right = (KEY.ex3Words && KEY.ex3Words[w.id]) ? KEY.ex3Words[w.id] : '';
+        const hasVerbBorder = !!state.ex3VerbMarks[w.id];
+
+        const roleOk = right ? (got === right) : true;
+        const verbOk = hasVerbBorder ? (right === 'verbo' || right === 'predicado') : true;
+
+        const isOk = roleOk && verbOk;
+        setMark(el, right ? isOk : null);
+        okWords = okWords && (right ? isOk : true);
+      }
+
+      const pol = $('ex3Polarity');
+      const polOk = strip(pol && pol.value) === (KEY.ex3Polarity || 'afirmativa');
+      setMark(pol, polOk);
+      return okWords && polOk;
+    }
+
+    function checkEx1(){
+      let total = 0;
+      let ok = 0;
+
+      // 1A Clasificación
+      for(const w of WORDS){
+        total++;
+        const got = state.cats[w.id] || '';
+        const right = (KEY.ex1Cats || {})[w.id];
+        const el = $(w.id);
+
+        let isOk = got === right;
+        if(currentPage === 3 && w.id === 'w_cientifico'){
+          isOk = (got === 'adjetivo' || got === 'sust_comun');
+        }
+
+        setMark(el, right ? isOk : null);
+        if(right && isOk) ok++;
+      }
+
+      // 1B Sustantivos comunes
+      const commonIds = Object.entries(state.cats).filter(([_,v])=>v==='sust_comun').map(([k])=>k);
+      for(const wid of commonIds){
+        const key = (KEY.commonNouns || {})[wid];
+        if(!key) continue;
+        const gSel = $('g_' + wid);
+        const nSel = $('n_' + wid);
+        total += 2;
+        const gOk = strip(gSel && gSel.value) === key.genero;
+        const nOk = strip(nSel && nSel.value) === key.numero;
+        setMark(gSel, gOk);
+        setMark(nSel, nOk);
+        if(gOk) ok++;
+        if(nOk) ok++;
+      }
+
+      // 1B Verbos (tiempo) + 1C formas no personales
+      const verbIds = Object.entries(state.cats).filter(([_,v])=>v==='verbo').map(([k])=>k);
+      for(const wid of verbIds){
+        const keyTime = (KEY.verbTimeInSentence || {})[wid];
+        if(keyTime){
+          const sel = $('t_' + wid);
+          total++;
+          const tOk = strip(sel && sel.value) === keyTime;
+          setMark(sel, tOk);
+          if(tOk) ok++;
+        }
+
+        const vf = (KEY.verbForms || {})[wid];
+        if(vf){
+          const slots = (state.verbForms[wid] && Array.isArray(state.verbForms[wid].slots))
+            ? state.verbForms[wid].slots
+            : [
+                { id:'f1_' + wid, kind:'infinitivo' },
+                { id:'f2_' + wid, kind:'gerundio' },
+                { id:'f3_' + wid, kind:'participio' },
+              ];
+
+          for(const s of slots){
+            const sel = $(s.id);
+            total++;
+            const isOk = strip(sel && sel.value) === s.kind;
+            setMark(sel, isOk);
+            if(isOk) ok++;
+          }
+
+          const conjEl = $('conj_' + wid);
+          if(conjEl){
+            total++;
+            const picked = (state.verbForms[wid] && state.verbForms[wid].conjugacionPick) ? state.verbForms[wid].conjugacionPick : '';
+            const cOk = strip(picked) === vf.conjugacion;
+            setMark(conjEl, cOk);
+            if(cOk) ok++;
+          }
+        }
+      }
+
+      return { ok, total };
+    }
+
+    function compute(){
+      msg('');
+
+      checkEx1();
+      for(const w of WORDS){
+        checkSyl(w.id);
+        checkSelectAccent(w.id);
+      }
+      checkEx3();
+
+      const allMarked = document.querySelectorAll('.markGood, .markBad');
+      const goodMarked = document.querySelectorAll('.markGood');
+
+      const total = allMarked.length;
+      const good = goodMarked.length;
+
+      if(total === 0){
+        $('scoreBox').textContent = 'Puntuación: —';
+        msg('Aún no has respondido ningún apartado.');
+        return;
+      }
+
+      $('scoreBox').textContent = 'Puntuación: ' + good + ' / ' + total;
+      msg(good === total ? '¡Perfecto!' : 'Revisa lo marcado en rojo y vuelve a comprobar.');
+    }
+
+    function showSolutions(){
+      Object.keys(KEY.ex1Cats || {}).forEach((wid)=>paintWord(wid, KEY.ex1Cats[wid]));
+      renderDynamicDetails();
+
+      Object.keys(KEY.commonNouns || {}).forEach((wid)=>{
+        const det = KEY.commonNouns[wid];
+        const g = $('g_' + wid);
+        const n = $('n_' + wid);
+        if(g) g.value = det.genero[0].toUpperCase() + det.genero.slice(1);
+        if(n) n.value = det.numero[0].toUpperCase() + det.numero.slice(1);
+        state.nounDetails[wid] = {
+          genero: det.genero[0].toUpperCase() + det.genero.slice(1),
+          numero: det.numero[0].toUpperCase() + det.numero.slice(1)
+        };
       });
 
-      document.getElementById("worksheetBtnLogin").addEventListener("click", () => printWorksheet());
+      Object.keys(KEY.verbTimeInSentence || {}).forEach((wid)=>{
+        const t = KEY.verbTimeInSentence[wid];
+        const sel = $('t_' + wid);
+        if(sel) sel.value = t[0].toUpperCase() + t.slice(1);
+        state.verbDetails[wid] = { tiempo: t[0].toUpperCase() + t.slice(1) };
+      });
+
+      Object.keys(KEY.verbForms || {}).forEach((wid)=>{
+        renderDynamicDetails();
+        const slots = (state.verbForms[wid] && Array.isArray(state.verbForms[wid].slots))
+          ? state.verbForms[wid].slots
+          : [
+              { id:'f1_' + wid, kind:'infinitivo' },
+              { id:'f2_' + wid, kind:'gerundio' },
+              { id:'f3_' + wid, kind:'participio' },
+            ];
+
+        state.verbForms[wid] = state.verbForms[wid] || {};
+        for(const s of slots){
+          if(s.kind === 'infinitivo') state.verbForms[wid][s.id] = 'Infinitivo';
+          if(s.kind === 'gerundio') state.verbForms[wid][s.id] = 'Gerundio';
+          if(s.kind === 'participio') state.verbForms[wid][s.id] = 'Participio';
+        }
+
+        renderDynamicDetails();
+        const conj = $('conj_' + wid);
+        if(conj) conj.value = KEY.verbForms[wid].conjugacion;
+        state.verbForms[wid].conjugacionPick = KEY.verbForms[wid].conjugacion;
+      });
+
+      function fillSyl(wordId, info){
+        const sel = $('k_' + wordId);
+        if(sel) sel.value = String(info.count);
+        renderSyllableInputs(wordId);
+        info.parts.forEach((p, idx)=>{
+          const inp = $('s_' + wordId + '_' + (idx+1));
+          if(inp) inp.value = p;
+        });
+      }
+      Object.keys(KEY.syl || {}).forEach((k)=>{
+        const wordId = k.replace('s_','');
+        fillSyl(wordId, KEY.syl[k]);
+      });
+
+      Object.keys(KEY.accent || {}).forEach((k)=>{
+        const wordId = k.replace('a_','');
+        const el = $('a_' + wordId);
+        const v = KEY.accent[k];
+        if(!el) return;
+        if(v === 'aguda') el.value = 'Aguda';
+        if(v === 'llana') el.value = 'Llana';
+        if(v === 'esdrujula') el.value = 'Esdrújula';
+      });
+
+      state.ex3 = {};
+      state.ex3VerbMarks = {};
+      Object.keys(KEY.ex3Words || {}).forEach((k)=>{
+        const role = KEY.ex3Words[k];
+        if(role !== 'verbo') state.ex3[k] = role;
+      });
+
+      const mainVerbIds = Object.keys(KEY.ex1Cats || {}).filter(id => KEY.ex1Cats[id] === 'verbo');
+      const mainVerbWords = mainVerbIds.map(id => {
+        const w = WORDS.find(x => x.id === id);
+        return w ? strip(w.text) : '';
+      }).filter(Boolean);
+
+      EX3W.forEach(tok => {
+        if(mainVerbWords.includes(strip(tok.text))){
+          state.ex3VerbMarks[tok.id] = true;
+          state.ex3[tok.id] = 'predicado';
+        }
+      });
+
+      updateEx3UI();
+      const pol = $('ex3Polarity');
+      if(pol) pol.value = (KEY.ex3Polarity === 'negativa') ? 'Negativa' : 'Afirmativa';
+
+      compute();
+      msg('Soluciones mostradas.');
     }
 
-    function renderConfirm() {
-      app.innerHTML = `
-        <div class="min-h-screen bg-gray-50 p-4 sm:p-8 font-sans flex flex-col items-center justify-center">
-          <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-200 p-6 sm:p-10 text-center">
-            <div class="text-yellow-500 mx-auto mb-6 text-6xl">⚠️</div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">
-              ¡Atención! Estás a punto de entregar la prueba.
-            </h2>
-            <p class="text-lg sm:text-xl text-gray-700 mb-8">
-              Una vez que pulses el botón "Confirmar y Entregar", no podrás editar ninguna de tus respuestas.
-              Asegúrate de haber revisado todo.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-              <button id="backBtn"
-                class="bg-gray-300 text-gray-800 py-3 px-6 rounded-lg text-lg font-bold hover:bg-gray-400 transition-colors duration-300 shadow-md">
-                Volver a la Prueba
-              </button>
-              <button id="confirmBtn"
-                class="bg-blue-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-blue-700 transition-colors duration-300 shadow-md">
-                Confirmar y Entregar
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+    function resetAll(){
+      isShowingSolutions = false;
+      state.cats = {};
+      state.nounDetails = {};
+      state.verbDetails = {};
+      state.verbForms = {};
+      state.ex3 = {};
+      state.ex3VerbMarks = {};
 
-      document.getElementById("backBtn").addEventListener("click", () => { state.showConfirm = false; render(); });
-      document.getElementById("confirmBtn").addEventListener("click", () => {
-        state.submitted = true;
-        state.showConfirm = false;
-        state.completionDate = nowES();
-        render();
+      document.querySelectorAll('select').forEach((s)=>{ if(s.id !== 'pageSelector') s.value = ''; s.classList.remove('markGood','markBad'); });
+      document.querySelectorAll('.w').forEach((w)=>w.classList.remove('markGood','markBad'));
+
+      // Importante: al reiniciar, NO hay categoría preseleccionada
+      setActiveCat(null);
+
+      // Mantén el ejercicio 3 con sujeto seleccionado (solo es selector)
+      setEx3Active('sujeto');
+
+      try{ updatePaintUI(); }catch(e){}
+      try{ updateEx3UI(); }catch(e){}
+
+      $('scoreBox').textContent = 'Puntuación: —';
+      msg('');
+    }
+
+    // ============================
+    // Selector de ficha
+    // ============================
+
+    function syncSelectorDisabled(){
+      const sel = $('pageSelector');
+      [...sel.options].forEach((opt)=>{
+        const n = parseInt(opt.value, 10);
+        if(!n) return;
+        opt.disabled = !PAGES[n].enabled;
       });
     }
 
-    function renderReview() {
-      const score = calcScore();
-      const fb = feedbackText(score);
+    function setPage(n){
+      const cfg = PAGES[n];
+      if(!cfg || !cfg.enabled){
+        msg('Esa ficha aún no está configurada.');
+        $('pageSelector').value = String(currentPage);
+        return;
+      }
 
-      app.innerHTML = `
-        <div class="min-h-screen bg-gray-50 p-4 sm:p-8 font-sans flex flex-col items-center justify-between">
-          <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden border border-gray-200 flex flex-col flex-grow">
-            <div class="bg-blue-600 text-white p-4 sm:p-6 text-center shadow-lg">
-              <h1 class="text-2xl sm:text-3xl font-extrabold mb-1">Revisión de Ejercicios</h1>
-              <p class="text-lg sm:text-xl font-medium">Prueba Diagnóstica – Matemáticas – Andalucía (Parte 1/2)</p>
-              <p class="text-sm sm:text-base font-medium mt-2">
-                <span class="font-bold">Alumno/a:</span> ${escapeHtml(state.studentName)} |
-                <span class="font-bold">Fecha:</span> ${escapeHtml(state.completionDate)}
-              </p>
-            </div>
+      currentPage = n;
+      WORDS = cfg.words;
+      KEY = cfg.key;
 
-            <div class="p-6 sm:p-10 flex-grow" id="reviewList"></div>
+      $('pageTitle').textContent = cfg.title;
+      document.title = cfg.pdfTitle + ' · Gota Educativa';
 
-            <div class="p-6 sm:p-10 text-center flex flex-col sm:flex-row justify-center gap-4">
-              <button id="downloadBtn"
-                class="bg-purple-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-purple-700 transition-colors duration-300 shadow-lg">
-                Descargar Corrección
-              </button>
-              <button id="worksheetBtn"
-                class="bg-green-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-green-700 transition-colors duration-300 shadow-lg">
-                Versión imprimible
-              </button>
-              <button id="restartBtn"
-                class="bg-blue-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-blue-700 transition-colors duration-300 shadow-lg">
-                Volver a Empezar
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+      EX3W = (cfg.key.ex3Tokens || []).map((t, i)=>({ id:'ex3_' + (i+1), text:String(t).trim() }));
 
-      const list = document.getElementById("reviewList");
-      list.innerHTML = questions.map(q => {
-        const a = state.answers[q.id];
-        let userDisplay = "";
-        let correctDisplay = "";
-        let ok = false;
+      resetAll();
+      renderWords();
+      renderDynamicDetails();
+      renderExercise2();
+      renderEx3();
 
+      if(DEBUG) runSelfTests();
+    }
+
+    // ============================
+    // PDF (jsPDF) + fallback impresión
+    // ============================
+
+    function downloadPDF(){
+      const nombre = safe($('fNombre').value);
+      const fecha  = safe($('fFecha').value);
+      const lista  = safe($('fLista').value);
+      const score  = safe($('scoreBox').textContent);
+
+      const ex1 = WORDS.map((w)=>{
+        const got = state.cats[w.id] || '';
+        return { palabra:w.text, marcado: CAT_LABEL[got] || '—' };
+      });
+
+      const nouns = Object.keys(state.cats).filter((k)=>state.cats[k]==='sust_comun').map((wid)=>{
+        const wObj = WORDS.find(x=>x.id===wid);
+        const det = state.nounDetails[wid] || {};
+        return { palabra:(wObj?wObj.text:wid), genero:safe(det.genero)||'—', numero:safe(det.numero)||'—' };
+      });
+
+      const verbs = Object.keys(state.cats).filter((k)=>state.cats[k]==='verbo').map((wid)=>{
+        const wObj = WORDS.find(x=>x.id===wid);
+        const det = state.verbDetails[wid] || {};
+        return { palabra:(wObj?wObj.text:wid), tiempo:safe(det.tiempo)||'—' };
+      });
+
+      // Formas: respetar ids f1/f2/f3 (en pantalla pueden cambiar de orden)
+      const forms = Object.keys(state.cats).filter((k)=>state.cats[k]==='verbo').map((wid)=>{
+        const wObj = WORDS.find(x=>x.id===wid);
+        const f1 = safe($('f1_'+wid)?.value) || '—';
+        const f2 = safe($('f2_'+wid)?.value) || '—';
+        const f3 = safe($('f3_'+wid)?.value) || '—';
+        let conj = '—';
+        const conjEl = $('conj_'+wid);
+        if(conjEl && conjEl.value){
+          const v = strip(conjEl.value);
+          if(v==='primera') conj = '1ª (-ar)';
+          else if(v==='segunda') conj = '2ª (-er)';
+          else if(v==='tercera') conj = '3ª (-ir)';
+        }
+        return { palabra:(wObj?wObj.text:wid), f1,f2,f3, conj };
+      });
+
+      const syl = WORDS.map((w)=>{
+        const k = safe($('k_'+w.id)?.value);
+        const n = parseInt(k||'0',10)||0;
+        const parts=[];
+        for(let i=1;i<=n;i++) parts.push(safe($('s_'+w.id+'_'+i)?.value));
+        const acc = safe($('a_'+w.id)?.value);
+        return { palabra:w.text, nSilabas:k||'—', silabas:(parts.filter(Boolean).length?parts.filter(Boolean).join(' - '):'—'), acentuacion:acc||'—' };
+      });
+
+      const ex3 = EX3W.map((w)=>({ palabra:w.text, marcado: (state.ex3[w.id] ? String(state.ex3[w.id]).toUpperCase() : '—') + (state.ex3VerbMarks[w.id] ? ' (VERBO)' : '') }));
+      const pol = safe($('ex3Polarity').value) || '—';
+
+      function cleanName(s){
+        s = (s||'alumno').trim();
+        let out='';
+        for(let i=0;i<s.length;i++){
+          const ch=s[i];
+          const code=ch.charCodeAt(0);
+          const isAZ=(code>=65&&code<=90)||(code>=97&&code<=122);
+          const is09=(code>=48&&code<=57);
+          const ok=isAZ||is09||ch===' '||ch==='_'||ch==='-'||'áéíóúÁÉÍÓÚüÜñÑ'.includes(ch);
+          if(ok) out+=ch;
+        }
+        while(out.includes('  ')) out=out.replaceAll('  ',' ');
+        out=out.trim().replaceAll(' ','_');
+        return out || 'alumno';
+      }
+
+      const filename = (PAGES[currentPage].pdfTitle.replace(/\s+/g,'')||'Gramatica') + '_' + cleanName(nombre) + (fecha?('_'+cleanName(fecha)):'') + '.pdf';
+
+      try{
+        const has = window.jspdf && window.jspdf.jsPDF;
+        if(!has) throw new Error('jsPDF no disponible');
+        const jsPDF = window.jspdf.jsPDF;
+
+        const doc = new jsPDF({ unit:'pt', format:'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 48;
+        let y = margin;
+
+        function newPageIfNeeded(extra){ if(y + (extra||0) > pageH - margin){ doc.addPage(); y = margin; } }
+        function title(t){
+          newPageIfNeeded(40);
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(18);
+          doc.text(String(t), margin, y);
+          y += 22;
+          doc.setDrawColor(220);
+          doc.line(margin, y, pageW - margin, y);
+          y += 14;
+        }
+        function sub(t){
+          newPageIfNeeded(24);
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(12);
+          doc.text(String(t), margin, y);
+          y += 16;
+        }
+        function kv(k,v){
+          newPageIfNeeded(18);
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(11);
+          doc.text(String(k), margin, y);
+          doc.setFont('helvetica','normal');
+          doc.text(String(v||'—'), margin + 90, y);
+          y += 16;
+        }
+        function para(t){
+          doc.setFont('helvetica','normal');
+          doc.setFontSize(11);
+          const lines = doc.splitTextToSize(String(t), pageW - margin*2);
+          newPageIfNeeded(lines.length * 14 + 6);
+          doc.text(lines, margin, y);
+          y += lines.length * 14 + 6;
+        }
+
+        title(PAGES[currentPage].pdfTitle + ' - Respuestas del alumno');
+        kv('Nombre:', nombre || '—');
+        kv('Fecha:', fecha || '—');
+        kv('Nº lista:', lista || '—');
+        if(score) kv('Puntuación:', score);
+
+        sub('Ejercicio 1 - Clasificación');
+        ex1.forEach(r=>para(r.palabra + ' → ' + r.marcado));
+
+        sub('Ejercicio 1B - Sustantivos comunes');
+        if(!nouns.length) para('(Sin respuestas en este apartado)');
+        nouns.forEach(r=>para(r.palabra + ' → Género: ' + r.genero + ' · Número: ' + r.numero));
+
+        sub('Ejercicio 1B - Verbos (tiempo)');
+        if(!verbs.length) para('(Sin respuestas en este apartado)');
+        verbs.forEach(r=>para(r.palabra + ' → Tiempo: ' + r.tiempo));
+
+        sub('Ejercicio 1C - Formas no personales');
+        if(!forms.length) para('(Sin respuestas en este apartado)');
+        forms.forEach(r=>para(r.palabra + ' → ' + r.f1 + ' | ' + r.f2 + ' | ' + r.f3 + ' · Conjugación: ' + r.conj));
+
+        sub('Ejercicio 2 - Sílabas y acentuación');
+        syl.forEach(r=>para(r.palabra + ' → Nº sílabas: ' + r.nSilabas + ' · Sílabas: ' + r.silabas + ' · Acentuación: ' + r.acentuacion));
+
+        sub('Ejercicio 3 - Análisis de oración');
+        para('Tipo de oración: ' + pol);
+        ex3.forEach(r=>para(r.palabra + ' → ' + r.marcado));
+
+        doc.save(filename);
+        msg('PDF descargado.');
+
+      }catch(e){
+        const frame = $('printFrame');
+        const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title>
+          <style>body{font-family:system-ui; padding:24px} h1{margin:0 0 10px} h2{margin:18px 0 6px} .muted{color:#6b7280} .row{margin:4px 0}</style>
+        </head><body>
+          <h1>${escapeHtml(PAGES[currentPage].pdfTitle)} - Respuestas</h1>
+          <div class="muted">Nombre: ${escapeHtml(nombre||'—')} · Fecha: ${escapeHtml(fecha||'—')} · Nº lista: ${escapeHtml(lista||'—')}</div>
+          <div class="row">${escapeHtml(score||'')}</div>
+          <h2>Ejercicio 1</h2>${ex1.map(r=>`<div class="row">${escapeHtml(r.palabra)} → ${escapeHtml(r.marcado)}</div>`).join('')}
+          <h2>Ejercicio 2</h2>${syl.map(r=>`<div class="row">${escapeHtml(r.palabra)} → ${escapeHtml(r.nSilabas)} · ${escapeHtml(r.silabas)} · ${escapeHtml(r.acentuacion)}</div>`).join('')}
+          <h2>Ejercicio 3</h2><div class="row">Tipo: ${escapeHtml(pol)}</div>${ex3.map(r=>`<div class="row">${escapeHtml(r.palabra)} → ${escapeHtml(r.marcado)}</div>`).join('')}
         
-if (q.tipo === "completarCocienteResto") {
-          const coc = (a && a.cociente) ? a.cociente : "No respondido";
-          const res = (a && a.resto) ? a.resto : "No respondido";
-          userDisplay = `${coc} y sobran ${res}`;
-          correctDisplay = `${q.solucion.cociente} y sobran ${q.solucion.resto}`;
-          ok = a && a.cociente === q.solucion.cociente && a.resto === q.solucion.resto;
-        } else if (q.tipo === "horaExcursion") {
-          const ini = (a && a.inicio) ? a.inicio : "No respondido";
-          const fin = (a && a.final) ? a.final : "No respondido";
-          userDisplay = `Inicio: ${ini} | Final: ${fin}`;
-          correctDisplay = `Inicio: ${q.solucion.inicio} | Final: ${q.solucion.final}`;
-          ok = a && a.inicio === q.solucion.inicio && a.final === q.solucion.final;
-        } else if (q.tipo === "seleccionarDosRelojes") {
-          const userSel = Array.isArray(a) ? a.join(", ") : "No respondido";
-          const corrSel = Array.isArray(q.solucion) ? q.solucion.join(", ") : "";
-          userDisplay = (userSel === "No respondido") ? "No respondido" : `Relojes: ${userSel}`;
-          correctDisplay = `Relojes: ${corrSel}`;
-          ok = Array.isArray(a) && Array.isArray(q.solucion) && [...a].sort().join("|") === [...q.solucion].sort().join("|");
-        } else if (q.tipo === "graficoBarras") {
-          const userObj = (a && typeof a === "object") ? a : {};
-          const corrObj = q.solucion || {};
-          userDisplay = "Barras: " + ["Jueves","Viernes","Sábado","Domingo"].map(d => `${d} ${userObj[d] ?? "—"}`).join(" | ");
-          correctDisplay = "Barras: " + ["Jueves","Viernes","Sábado","Domingo"].map(d => `${d} ${corrObj[d] ?? "—"}`).join(" | ");
-          ok = (a && typeof a === "object") && Object.keys(corrObj).every(k => String(userObj[k] ?? "") === String(corrObj[k]));
-        } else {
-          userDisplay = (a === undefined || a === "") ? "No respondida" : a;
-          correctDisplay = q.solucion;
-          ok = a === q.solucion;
-        }
+<div style="margin-top:40px; padding:20px; text-align:center; border-top:2px solid #eee;">
+  <p style="font-weight:600; margin-bottom:10px;">¿Te ha gustado este recurso?</p>
+  <a href="https://www.youtube.com/@gotaeducativa" target="_blank" style="display:inline-block; margin:10px; padding:10px 20px; background:#FF0000; color:white; border-radius:8px; text-decoration:none; font-weight:600;">
+    ▶️ YouTube
+  </a>
+  <a href="https://www.instagram.com/gotaeducativa" target="_blank" style="display:inline-block; margin:10px; padding:10px 20px; background:#E1306C; color:white; border-radius:8px; text-decoration:none; font-weight:600;">
+    📸 Instagram
+  </a>
+</div>
 
+</body></html>`;
 
-        return `
-          <div class="bg-white rounded-lg p-4 sm:p-6 mb-6 border border-gray-200 shadow-md">
-            <div class="flex items-center mb-4">
-              <span class="bg-blue-500 text-white text-sm sm:text-base font-bold px-3 py-1 rounded-full mr-3">Actividad ${q.id}</span>
-              <div class="text-lg sm:text-xl font-semibold text-gray-800 leading-relaxed break-words">${mdToHtml(q.enunciado)}</div>
-            </div>
-            <p class="text-base sm:text-lg text-gray-700">
-              <span class="font-bold">Tu respuesta:</span> ${escapeHtml(userDisplay)}
-              <span class="${ok ? "text-green-600" : "text-red-600"} font-bold ml-2">${ok ? "✔" : "✘"}</span>
-            </p>
-            <p class="text-base sm:text-lg text-gray-700 mt-1">
-              <span class="font-bold">Respuesta correcta:</span>
-              <span class="text-green-700 font-semibold">${escapeHtml(correctDisplay)}</span>
-            </p>
-            <p class="text-base sm:text-lg text-gray-700 mt-2"><span class="font-bold">Explicación:</span> ${escapeHtml(q.feedback)}</p>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("restartBtn").addEventListener("click", resetAll);
-      document.getElementById("downloadBtn").addEventListener("click", () => printCorrection(score, fb));
-    
-      document.getElementById("worksheetBtn").addEventListener("click", () => printWorksheet());
-}
-
-    function renderTest() {
-      const q = questions[state.currentIndex];
-
-      const score = calcScore();
-      const fb = feedbackText(score);
-
-      app.innerHTML = `
-        <div class="min-h-screen bg-gray-50 p-4 sm:p-8 font-sans flex flex-col items-center justify-between">
-          <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden border border-gray-200 flex flex-col flex-grow">
-            <div class="bg-blue-600 text-white p-4 sm:p-6 text-center shadow-lg">
-              <h1 class="text-2xl sm:text-3xl font-extrabold mb-1">Prueba Diagnóstica – Matemáticas</h1>
-              <p class="text-lg sm:text-xl font-medium">Andalucía (Parte 1/2)</p>
-            </div>
-
-            <div class="p-6 sm:p-10 flex-grow flex flex-col justify-between">
-              ${(!state.submitted && state.currentIndex === 0) ? `
-                <div class="bg-blue-50 border-l-4 border-blue-400 text-blue-800 p-4 mb-8 rounded-lg shadow-md flex items-start">
-                  <div class="text-blue-500 mr-3 mt-1 text-2xl">ℹ️</div>
-                  <div>
-                    <p class="font-bold text-lg sm:text-xl mb-1">¡Hola, futuro genio de las matemáticas! 👋</p>
-                    <p class="text-base sm:text-lg">
-                      Prepárate para demostrar todo lo que sabes. Esta prueba nos ayudará a entender mejor tus habilidades.
-                      ¡No te preocupes, no es un examen! Es una oportunidad para que brilles.
-                    </p>
-                    <p class="font-semibold text-blue-700 mt-2 text-base sm:text-lg">¡Lee cada pregunta con atención y confía en ti!</p>
-                  </div>
-                </div>
-              ` : ""}
-
-              ${!state.submitted ? renderQuestionHtml(q) : renderResultsHtml(score, fb)}
-            </div>
-          </div>
-
-          ${(!state.submitted) ? renderPagerHtml() : ""}
-
-          ${(!state.submitted && state.currentIndex === questions.length - 1) ? `
-            <button id="submitBtn"
-              class="w-full max-w-sm bg-blue-600 text-white py-4 px-6 rounded-lg text-xl font-bold hover:bg-blue-700 transition-all duration-300 ease-in-out shadow-lg hover:shadow-xl transform hover:scale-105 mt-6">
-              Enviar Respuestas
-            </button>` : ""}
-        </div>
-      `;
-
-      if (!state.submitted) {
-        wireQuestion(q);
-        wirePager();
-        const submitBtn = document.getElementById("submitBtn");
-        if (submitBtn) submitBtn.addEventListener("click", () => { state.showConfirm = true; render(); });
-      } else {
-        document.getElementById("reviewBtn").addEventListener("click", () => { state.showReview = true; render(); });
-        document.getElementById("downloadBtn").addEventListener("click", () => printCorrection(score, fb));
-        document.getElementById("restartBtn").addEventListener("click", resetAll);
+        frame.srcdoc = html;
+        frame.onload = () => {
+          try{
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            msg('No se pudo cargar jsPDF. Se abrió la impresión como alternativa.');
+          }catch(err){
+            alert('No se pudo generar PDF en este navegador.');
+          }
+        };
       }
     }
 
-    function renderQuestionHtml(q) {
-      return `
-        <div class="bg-white rounded-lg p-4 sm:p-6 mb-6 border border-gray-200 shadow-md flex-grow">
-          <div class="flex items-center mb-4">
-            <span class="bg-blue-500 text-white text-sm sm:text-base font-bold px-3 py-1 rounded-full mr-3">Actividad ${q.id}</span>
-            <div class="text-lg sm:text-xl font-semibold text-gray-800 leading-relaxed break-words">${mdToHtml(q.enunciado)}</div>
-          </div>
+    // ============================
+    // Self-tests (consola)
+    // ============================
+    function runSelfTests(){
+      try{
+        console.assert(!!$('pageSelector'), 'Test: existe el selector');
+        console.assert(!!PAGES[currentPage], 'Test: existe la página actual');
+        console.assert(Array.isArray(WORDS) && WORDS.length >= 4, 'Test: palabras cargadas');
+        console.assert(Array.isArray(EX3W) && EX3W.length > 0, 'Test: tokens de oración');
+        console.assert(activeCat === null, 'Test: no hay categoría seleccionada al iniciar');
 
-          ${q.tipo === "opcionMultiple" ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="options">
-              ${q.opciones.map((op, idx) => {
-                const selected = (state.answers[q.id] === op);
-                return `
-                  <button data-idx="${idx}"
-                    class="w-full py-3 px-4 rounded-lg text-left transition-all duration-200 ease-in-out
-                      ${selected ? "bg-blue-500 text-white shadow-md scale-105 border-blue-600" : "bg-blue-50 text-blue-800 hover:bg-blue-100 border-blue-300"}
-                      font-medium border-2 text-base sm:text-lg cursor-pointer hover:shadow-lg">
-                    ${op}
-                  </button>
-                `;
-              }).join("")}
-            </div>
-          ` : ""}
+        setActiveCat(null);
+        const anyActive = [...document.querySelectorAll('#palette .palBtn')].some(b=>b.classList.contains('active'));
+        console.assert(!anyActive, 'Test: ningún botón activo al iniciar');
 
-          ${q.tipo === "completarConNumeros" ? `
-            <input id="textInput" type="text"
-              value="${escapeAttr(state.answers[q.id] || "")}"
-              class="w-full p-3 rounded-lg border-2 text-gray-800 text-lg sm:text-xl border-blue-300 focus:border-blue-500 focus:ring focus:ring-blue-200"
-              placeholder="Escribe tu respuesta aquí..." />
-          ` : ""}
-
-          ${q.tipo === "completarCocienteResto" ? `
-            <div class="flex flex-col sm:flex-row items-center gap-2">
-              <span class="text-lg sm:text-xl text-gray-800">Le tocan</span>
-              <input id="cocienteInput" type="number"
-                value="${escapeAttr((state.answers[q.id] && state.answers[q.id].cociente) ? state.answers[q.id].cociente : "")}"
-                class="w-24 p-3 rounded-lg border-2 text-gray-800 text-lg sm:text-xl text-center border-blue-300 focus:border-blue-500 focus:ring focus:ring-blue-200" />
-              <span class="text-lg sm:text-xl text-gray-800">pegatinas a cada uno y sobran</span>
-              <input id="restoInput" type="number"
-                value="${escapeAttr((state.answers[q.id] && state.answers[q.id].resto) ? state.answers[q.id].resto : "")}"
-                class="w-24 p-3 rounded-lg border-2 text-gray-800 text-lg sm:text-xl text-center border-blue-300 focus:border-blue-500 focus:ring focus:ring-blue-200" />
-              <span class="text-lg sm:text-xl text-gray-800">pegatinas.</span>
-            </div>
-          ` : ""}
-          ${q.tipo === "horaExcursion" ? `
-            <div class="flex flex-col sm:flex-row gap-6 mt-4">
-              <div class="flex-1">
-                <label class="block text-gray-700 text-sm font-bold mb-2">Hora de inicio</label>
-                <input id="inicioInput" type="text"
-                  value="${escapeAttr((state.answers[q.id] && state.answers[q.id].inicio) ? state.answers[q.id].inicio : "")}"
-                  class="w-full sm:w-48 p-3 rounded-lg border-2 text-gray-800 text-lg sm:text-xl border-blue-300 focus:border-blue-500 focus:ring focus:ring-blue-200"
-                  placeholder="Ej: 9:30" />
-              </div>
-
-              <div class="flex-1">
-                <label class="block text-gray-700 text-sm font-bold mb-2">Hora de final</label>
-                <input id="finalInput" type="text"
-                  value="${escapeAttr((state.answers[q.id] && state.answers[q.id].final) ? state.answers[q.id].final : "")}"
-                  class="w-full sm:w-48 p-3 rounded-lg border-2 text-gray-800 text-lg sm:text-xl border-blue-300 focus:border-blue-500 focus:ring focus:ring-blue-200"
-                  placeholder="Ej: 11:45" />
-              </div>
-            </div>
-          ` : ""}
-
-          ${q.tipo === "graficoBarras" ? `
-            <div class="mt-4">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-                <div class="text-sm text-gray-600">
-                  Valores seleccionados:
-                  <span class="font-bold" id="barsReadout">—</span>
-                </div>
-                <button id="resetBarsBtn" type="button"
-                  class="self-start sm:self-auto bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 transition">
-                  Reiniciar barras
-                </button>
-              </div>
-
-              <div class="bg-white border border-gray-200 rounded-xl p-3 overflow-x-auto">
-                <svg id="barChart" width="720" height="420" viewBox="0 0 720 420" class="select-none"></svg>
-              </div>
-
-              <p class="text-xs text-gray-500 mt-2">
-                Consejo: haz clic varias veces para subir. Mantén <span class="font-semibold">Shift</span> y haz clic para bajar.
-              </p>
-            </div>
-          ` : ""}
-
-        </div>
-      `;
+        resetAll();
+        updatePaintUI();
+        updateEx3UI();
+      }catch(e){
+        console.warn('Self-tests fallaron', e);
+      }
     }
 
-    function renderResultsHtml(score, fb) {
-      return `
-        <div class="mt-8 bg-green-50 border-4 border-green-500 rounded-xl p-6 text-center shadow-xl flex-grow flex flex-col justify-center items-center">
-          <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-4">¡Resultados de la Prueba!</h2>
-          <p class="text-xl sm:text-2xl text-gray-800 mb-3">
-            Has acertado <span class="font-extrabold text-green-700">${score}</span> de
-            <span class="font-extrabold text-blue-700">${questions.length}</span> preguntas.
-          </p>
-          <p class="text-lg sm:text-xl text-gray-700">${escapeHtml(fb)}</p>
-          <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
-            <button id="reviewBtn" class="bg-purple-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-purple-700 transition-colors duration-300 shadow-lg">
-              Revisar Ejercicios
-            </button>
-            <button id="downloadBtn" class="bg-green-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-green-700 transition-colors duration-300 shadow-lg">
-              Descargar Corrección
-            </button>
-            <button id="restartBtn" class="bg-blue-600 text-white py-3 px-6 rounded-lg text-lg font-bold hover:bg-blue-700 transition-colors duration-300 shadow-lg">
-              Volver a Empezar
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPagerHtml() {
-      return `
-        <div class="w-full max-w-4xl bg-white rounded-xl shadow-lg p-4 mt-6 flex justify-between items-center border border-gray-200">
-          <button id="prevBtn"
-            class="p-2 rounded-full transition-colors duration-200 ${state.currentIndex === 0 ? "text-gray-400 cursor-not-allowed" : "text-blue-600 hover:bg-blue-100"}"
-            ${state.currentIndex === 0 ? "disabled" : ""}>
-            ◀
-          </button>
-
-          <div class="flex space-x-2 sm:space-x-3 overflow-x-auto pb-1">
-            ${questions.map((qq, idx) => {
-              const active = idx === state.currentIndex;
-              const answered = isAnswered(qq);
-              const cls = active
-                ? "bg-blue-600 text-white border-blue-600 shadow-md"
-                : (answered ? "bg-green-100 text-green-800 border-green-400" : "bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200");
-              return `<button data-idx="${idx}"
-                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-semibold text-lg transition-colors duration-200 border-2 ${cls}">
-                ${qq.id}
-              </button>`;
-            }).join("")}
-          </div>
-
-          <button id="nextBtn"
-            class="p-2 rounded-full transition-colors duration-200 ${state.currentIndex === questions.length - 1 ? "text-gray-400 cursor-not-allowed" : "text-blue-600 hover:bg-blue-100"}"
-            ${state.currentIndex === questions.length - 1 ? "disabled" : ""}>
-            ▶
-          </button>
-        </div>
-      `;
-    }
-
-    function wireQuestion(q) {
-      if (q.tipo === "opcionMultiple") {
-        document.querySelectorAll("#options button").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const idx = parseInt(btn.getAttribute("data-idx"), 10);
-            const val = q.opciones[idx];
-            state.answers[q.id] = val;
-            render(); // refresh selection styling
-          });
-        });
-      }
-
-      if (q.tipo === "completarConNumeros") {
-        const input = document.getElementById("textInput");
-        if (!input) return;
-        input.addEventListener("input", (e) => { state.answers[q.id] = e.target.value; });
-      }
-
-      if (q.tipo === "completarCocienteResto") {
-        if (!state.answers[q.id]) state.answers[q.id] = { cociente: "", resto: "" };
-        const coc = document.getElementById("cocienteInput");
-        const res = document.getElementById("restoInput");
-        if (!coc || !res) return;
-        coc.addEventListener("input", (e) => state.answers[q.id].cociente = e.target.value);
-        res.addEventListener("input", (e) => state.answers[q.id].resto = e.target.value);
-      }
-
-      if (q.tipo === "horaExcursion") {
-        if (!state.answers[q.id]) state.answers[q.id] = { inicio: "", final: "" };
-        const ini = document.getElementById("inicioInput");
-        const fin = document.getElementById("finalInput");
-        if (!ini || !fin) return;
-        ini.addEventListener("input", (e) => state.answers[q.id].inicio = e.target.value.trim());
-        fin.addEventListener("input", (e) => state.answers[q.id].final = e.target.value.trim());
-      }
-
-      if (q.tipo === "seleccionarDosRelojes") {
-        if (!Array.isArray(state.answers[q.id])) state.answers[q.id] = [];
-        const sel = state.answers[q.id];
-
-        const cards = document.querySelectorAll(".clockCard[data-clock]");
-        const countEl = document.getElementById("selCount");
-
-        function refresh() {
-          cards.forEach(btn => {
-            const key = btn.getAttribute("data-clock");
-            const chosen = sel.includes(key);
-            btn.classList.toggle("border-blue-600", chosen);
-            btn.classList.toggle("bg-blue-50", chosen);
-            btn.classList.toggle("scale-[1.02]", chosen);
-          });
-          if (countEl) countEl.textContent = String(sel.length);
-        }
-
-        cards.forEach(btn => {
-          btn.addEventListener("click", () => {
-            const key = btn.getAttribute("data-clock");
-            const idx = sel.indexOf(key);
-            if (idx >= 0) {
-              sel.splice(idx, 1);
-            } else {
-              if (sel.length >= 2) sel.shift(); // keep max 2 selections
-              sel.push(key);
-            }
-            state.answers[q.id] = sel;
-            refresh();
-          });
-        });
-
-        refresh();
-      }
-
-      if (q.tipo === "graficoBarras") {
-        const svg = document.getElementById("barChart");
-        const readout = document.getElementById("barsReadout");
-        const resetBtn = document.getElementById("resetBarsBtn");
-        if (!svg) return;
-
-        const dias = (q.datos && q.datos.dias) ? q.datos.dias : ["Jueves","Viernes","Sábado","Domingo"];
-        const maxY = (q.datos && q.datos.maxY) ? q.datos.maxY : 22;
-
-        if (!state.answers[q.id] || typeof state.answers[q.id] !== "object") {
-          state.answers[q.id] = { "Jueves": "", "Viernes": "", "Sábado": "", "Domingo": "" };
-        }
-        const vals = state.answers[q.id];
-
-        const W = 720, H = 420;
-        const margin = { left: 70, right: 30, top: 25, bottom: 70 };
-        const chartW = W - margin.left - margin.right;
-        const chartH = H - margin.top - margin.bottom;
-
-        const barW = (chartW / dias.length) * 0.55;
-        const gap = chartW / dias.length;
-
-        function valueToY(v) {
-          return margin.top + chartH - (v / maxY) * chartH;
-        }
-
-        function renderChart() {
-          let s = "";
-          s += `<rect x="0" y="0" width="${W}" height="${H}" fill="white" />`;
-
-          // grid + y labels (cada 2)
-          for (let i = 0; i <= maxY; i += 2) {
-            const y = valueToY(i);
-            s += `<line x1="${margin.left}" y1="${y}" x2="${margin.left + chartW}" y2="${y}" stroke="#111827" stroke-width="1" opacity="0.25" />`;
-            s += `<text x="${margin.left - 12}" y="${y + 4}" text-anchor="end" font-size="12" fill="#111827" font-weight="700">${i}</text>`;
-          }
-
-          // axes
-          s += `<line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top + chartH}" stroke="#111827" stroke-width="2" />`;
-          s += `<line x1="${margin.left}" y1="${margin.top + chartH}" x2="${margin.left + chartW}" y2="${margin.top + chartH}" stroke="#111827" stroke-width="2" />`;
-
-          // y-axis title
-          s += `<text x="18" y="${margin.top + chartH/2}" transform="rotate(-90 18 ${margin.top + chartH/2})" text-anchor="middle" font-size="13" fill="#111827" font-weight="800">Número de asistentes</text>`;
-
-          dias.forEach((d, idx) => {
-            const xCenter = margin.left + gap*idx + gap/2;
-            const x = xCenter - barW/2;
-            const v = (vals[d] === "" ? 0 : Number(vals[d]));
-            const y = valueToY(v);
-            const h = margin.top + chartH - y;
-
-            // click area column
-            const colX = margin.left + gap*idx;
-            s += `<rect data-day="${d}" x="${colX}" y="${margin.top}" width="${gap}" height="${chartH}" fill="transparent" />`;
-
-            // bar
-            s += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="10" fill="#2563eb" opacity="${vals[d] === "" ? 0.18 : 0.85}" />`;
-
-            if (vals[d] !== "") {
-              s += `<text x="${xCenter}" y="${y - 8}" text-anchor="middle" font-size="13" fill="#111827" font-weight="800">${vals[d]}</text>`;
-            }
-
-            s += `<text x="${xCenter}" y="${margin.top + chartH + 26}" text-anchor="middle" font-size="14" fill="#111827" font-weight="800">${d}</text>`;
-          });
-
-          svg.innerHTML = s;
-
-          if (readout) {
-            readout.textContent = dias.map(d => `${d}: ${vals[d] === "" ? "—" : vals[d]}`).join(" | ");
-          }
-
-          svg.querySelectorAll("rect[data-day]").forEach(r => {
-            r.addEventListener("click", (ev) => {
-              const day = r.getAttribute("data-day");
-              const current = (vals[day] === "" ? 0 : Number(vals[day]));
-              if (ev.shiftKey) {
-                const next = Math.max(0, current - 1);
-                vals[day] = String(next);
-              } else {
-                const next = Math.min(maxY, current + 1);
-                vals[day] = String(next);
-              }
-              state.answers[q.id] = vals;
-              renderChart();
-            });
-          });
-        }
-
-        if (resetBtn) {
-          resetBtn.addEventListener("click", () => {
-            dias.forEach(d => vals[d] = "");
-            state.answers[q.id] = vals;
-            renderChart();
-          });
-        }
-
-        renderChart();
-      }
-
-
-
-    }
-
-    function wirePager() {
-      const prev = document.getElementById("prevBtn");
-      const next = document.getElementById("nextBtn");
-
-      prev.addEventListener("click", () => {
-        if (state.currentIndex > 0) { state.currentIndex--; render(); }
-      });
-
-      next.addEventListener("click", () => {
-        if (state.currentIndex < questions.length - 1) { state.currentIndex++; render(); }
-      });
-
-      document.querySelectorAll("[data-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.currentIndex = parseInt(btn.getAttribute("data-idx"), 10);
-          render();
-        });
-      });
-    }
-
-    
-    function printWorksheet() {
-      const w = window.open("", "_blank");
-      if (!w) return;
-
-      const coverHtml = `
-        <div class="page cover">
-          <div class="header">
-            <div class="brand">GOTA EDUCATIVA</div>
-            <div class="title">Simulador de Evaluación de Diagnóstico – Matemáticas (4º Primaria)</div>
-          </div>
-
-          <div class="box">
-            <h2>Datos del alumno</h2>
-            <div class="fields">
-              <div class="field"><span>Nombre:</span><div class="line"></div></div>
-              <div class="field"><span>Usuario:</span><div class="line"></div></div>
-              <div class="field"><span>Clave:</span><div class="line"></div></div>
-            </div>
-          </div>
-
-          <div class="info">
-            <h2>Antes de empezar</h2>
-            <p>Estás a punto de empezar la simulación de Evaluación de Diagnóstico. Este procedimiento permitirá mejorar tu nivel de competencia en matemáticas. No te preocupes, el resultado no afectará a tus calificaciones.</p>
-            <p>No obstante, tu papel en esta evaluación es de vital importancia, puesto que con tu esfuerzo el sistema educativo contará con evidencias para identificar fortalezas y puntos de mejora. Por lo tanto, te animamos a que des lo mejor de ti y te esfuerces al máximo.</p>
-            <p class="goodluck">¡Buena suerte y adelante!</p>
-          </div>
-
-          <div class="footer">
-            <div class="brandSmall">GOTA EDUCATIVA</div>
-            <div class="pageNum">Página ____</div>
-          </div>
-        </div>
-      `;
-
-      function stripInteractive(htmlStr) {
-        return (htmlStr || "")
-          .replace(/<button\b([^>]*)>/g, '<div$1>')
-          .replace(/<\/button>/g, '</div>')
-          .replace(/\sid="selCount"/g, '')
-          .replace(/\sid="barsReadout"/g, '')
-          .replace(/\sid="barChart"/g, '')
-          .replace(/\sid="resetBarsBtn"/g, '');
-      }
-
-      function renderBlankFor(q) {
-        if (q.tipo === "opcionMultiple") {
-          const opts = (q.opciones || []).map(o => {
-            const content = /<svg|<div|<span|<line|<circle|<path|<polyline|<polygon/i.test(o)
-              ? stripInteractive(o)
-              : `<span class="optText">${escapeHtml(o)}</span>`;
-            return `
-              <div class="optGridItem">
-                <span class="circle"></span>
-                <div class="optRich">${content}</div>
-              </div>
-            `;
-          }).join("");
-          return `<div class="optsGrid">${opts}</div>`;
-        }
-
-        if (q.tipo === "completarConNumeros") {
-          return `<div class="answerLine"></div>`;
-        }
-
-        if (q.tipo === "completarCocienteResto") {
-          return `
-            <div class="twoCols">
-              <div><div class="label">Cociente:</div><div class="answerLine"></div></div>
-              <div><div class="label">Resto:</div><div class="answerLine"></div></div>
-            </div>
-          `;
-        }
-
-        if (q.tipo === "seleccionarDosRelojes") {
-          const body = stripInteractive(mdToHtml(q.enunciado || ""));
-
-          // extrae cada reloj/botón del enunciado para colocarlo en 2x2 en el imprimible
-          const matches = [...body.matchAll(/<(?:button|div)[^>]*?data-clock="([A-D])"[^>]*>([\s\S]*?)<div class="font-bold mt-2">Reloj ([A-D])<\/div><\/(?:button|div)>/g)];
-          let clocksHtml = "";
-
-          if (matches.length === 4) {
-            clocksHtml = `<div class="clockGrid">` + matches.map(m => `
-              <div class="clockPrintCard">
-                <div class="clockMark"></div>
-                <div class="clockSvgWrap">${m[2]}</div>
-                <div class="clockLabel">Reloj ${m[3]}</div>
-              </div>
-            `).join("") + `</div>`;
-          } else {
-            clocksHtml = `<div class="hint">Rodea o marca con una X los <b>2 relojes correctos</b>.</div>`;
-          }
-
-          return `${clocksHtml}
-                  <div class="hint">Rodea o marca con una X los <b>2 relojes correctos</b>.</div>`;
-        }
-
-        if (q.tipo === "graficoBarras") {
-          const dias = (q.datos && q.datos.dias) ? q.datos.dias : ["Jueves","Viernes","Sábado","Domingo"];
-          const maxY = (q.datos && q.datos.maxY) ? q.datos.maxY : 22;
-          const W=720, H=260, ml=70, mr=30, mt=20, mb=50;
-          const chartW=W-ml-mr, chartH=H-mt-mb;
-          const gap=chartW/dias.length;
-          const barW=gap*0.55;
-
-          let grid = "";
-          for (let i=0;i<=maxY;i+=2){
-            const y = mt + chartH - (i/maxY)*chartH;
-            grid += `<line x1="${ml}" y1="${y}" x2="${ml+chartW}" y2="${y}" stroke="#0f172a" stroke-width="1" opacity="0.25"/>`;
-            grid += `<text x="${ml-12}" y="${y+4}" text-anchor="end" font-size="12" fill="#0f172a" font-weight="700">${i}</text>`;
-          }
-
-          let bars = "";
-          dias.forEach((d,idx)=>{
-            const xCenter=ml+gap*idx+gap/2;
-            const x=xCenter-barW/2;
-            bars += `<rect x="${x}" y="${mt+chartH}" width="${barW}" height="0" rx="10" fill="#2563eb" opacity="0.15"/>`;
-            bars += `<text x="${xCenter}" y="${mt+chartH+26}" text-anchor="middle" font-size="14" fill="#0f172a" font-weight="800">${d}</text>`;
-          });
-
-          return `
-            <div class="chartWrap">
-              <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-                <rect x="0" y="0" width="${W}" height="${H}" fill="white"/>
-                ${grid}
-                <line x1="${ml}" y1="${mt}" x2="${ml}" y2="${mt+chartH}" stroke="#0f172a" stroke-width="2"/>
-                <line x1="${ml}" y1="${mt+chartH}" x2="${ml+chartW}" y2="${mt+chartH}" stroke="#0f172a" stroke-width="2"/>
-                <text x="18" y="${mt+chartH/2}" transform="rotate(-90 18 ${mt+chartH/2})" text-anchor="middle" font-size="13" fill="#0f172a" font-weight="800">Número de asistentes</text>
-                ${bars}
-              </svg>
-            </div>
-          `;
-        }
-
-        return `<div class="answerLine"></div>`;
-      }
-
-      const pages = [];
-      questions.forEach((q) => {
-        const title = `Ejercicio ${q.id}`;
-        let cleanBody = stripInteractive(mdToHtml(q.enunciado || ""));
-
-        if (q.tipo === "seleccionarDosRelojes") {
-          cleanBody = cleanBody
-            .replace(/<div class="grid[\s\S]*?<\/div>\s*<div class="bg-blue-50[\s\S]*?<\/div>/i, "")
-            .replace(/<div class="grid[\s\S]*?<\/div>/i, "")
-            .trim();
-        }
-
-        pages.push(`
-          <div class="page q-${q.id}">
-            <div class="header">
-              <div class="brand">GOTA EDUCATIVA</div>
-              <div class="title">Prueba Diagnóstica – Matemáticas</div>
-            </div>
-
-            <div class="content">
-              <div class="exTitle">${escapeHtml(title)}</div>
-              <div class="statement">${cleanBody}</div>
-              <div class="workArea">${renderBlankFor(q)}</div>
-            </div>
-
-            <div class="footer">
-              <div class="brandSmall">GOTA EDUCATIVA</div>
-              <div class="pageNum">Página ____</div>
-            </div>
-          </div>
-        `);
-      });
-
-      const sheets = [];
-      sheets.push(`<div class="sheet coverSheet">${coverHtml}</div>`);
-      for (let i = 0; i < pages.length; i += 2) {
-        sheets.push(`
-          <div class="sheet twoUp">
-            ${pages[i] || ""}
-            ${pages[i + 1] || `<div class="page"></div>`}
-          </div>
-        `);
-      }
-
-      const css = `
-        <style>
-          @page { size: A4; margin: 10mm; }
-          * { box-sizing: border-box; }
-          body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; color:#0f172a; margin:0; }
-
-          .sheet {
-            width: 100%;
-            min-height: calc(297mm - 20mm);
-            page-break-after: always;
-          }
-          .sheet:last-child { page-break-after: auto; }
-
-          .sheet.coverSheet { padding: 0; }
-
-          .sheet.twoUp {
-            display: flex;
-            flex-direction: column;
-            gap: 8mm;
-          }
-
-          .page {
-            position: relative;
-            background: white;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 8mm;
-            overflow: hidden;
-          }
-
-          .coverSheet .page {
-            min-height: calc(297mm - 20mm);
-            border: none;
-            padding: 0;
-          }
-
-          .twoUp .page {
-            min-height: auto;
-          }
-
-          .header {
-            display:flex; justify-content:space-between; align-items:flex-end;
-            border-bottom: 3px solid #2563eb; padding-bottom: 10px; margin-bottom: 14px;
-          }
-          .brand {
-            font-weight: 900; letter-spacing: .08em; color:#2563eb; font-size: 16px;
-            border:2px solid #bfdbfe; padding:6px 10px; border-radius: 12px; background:#eff6ff;
-          }
-          .title { font-size: 18px; font-weight: 800; color:#1e3a8a; }
-
-          .cover .header {
-            background: linear-gradient(135deg, #2563eb, #1e3a8a);
-            border:none; border-radius: 18px; padding: 16px 18px; margin-bottom: 18px;
-            color:white; align-items:center;
-          }
-          .cover .brand { background:white; color:#2563eb; border:none; }
-          .cover .title { color:white; font-size: 24px; }
-
-          .content { padding-bottom: 8px; }
-          .exTitle {
-            display:inline-block; background:#2563eb; color:white; font-weight:800;
-            padding:6px 10px; border-radius: 999px; font-size: 13px; margin-bottom: 10px;
-          }
-          .statement { font-size: 14px; line-height: 1.55; }
-          .statement table { width:100%; border-collapse:collapse; margin: 8px 0; font-size:13px; }
-          .statement th, .statement td { border:1px solid #cbd5e1; padding:6px; }
-          .statement thead th { background:#dbeafe; }
-          .statement p, .statement div { margin-top: 0; margin-bottom: 4px; }
-          .statement br + br { display:none; }
-          .q-8 .statement { font-size: 12px; line-height: 1.3; }
-          .q-8 .statement table { margin: 4px 0; font-size: 11px; }
-          .q-8 .statement th, .q-8 .statement td { padding: 3px 4px; }
-          .q-8 .content { padding-bottom: 2px; }
-          .q-8 .workArea { margin-top: 2px; }
-          .q-8 .answerLine { min-height: 8px; margin-top: 2px; }
-          .q-8 .header { margin-bottom: 8px; padding-bottom: 6px; }
-          .q-8 .exTitle { margin-bottom: 6px; }
-
-.q-9 .content{padding-bottom:2px;}
-.q-9 .statement{margin-bottom:2px;}
-.q-9 .optsGrid{margin-top:4px;gap:8px;}
-.q-9 .optGridItem{margin:0;}
-.q-9 .footer{margin-top:4px;}
-
-          .q-9.page { padding-bottom: 4mm; }
-          .q-9 .content { padding-bottom: 2px; }
-          .q-9 .statement { margin-bottom: 0; }
-          .q-9 .optsGrid { margin-top: 4px; gap: 6px; }
-          .q-9 .optGridItem { margin: 0; }
-          .q-9 .footer { margin-top: 6px; }
-
-
-          .workArea { margin-top: 4px; }
-          .answerLine { border-bottom: 2px solid #334155; min-height: 8px; margin-top: 2px; }
-          .twoCols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-          .label { font-size:12px; font-weight:700; color:#334155; margin-bottom:6px; }
-          .hint {
-            margin-top: 10px; font-size: 12px; color:#334155; background:#f1f5f9;
-            border:1px solid #cbd5e1; padding:10px; border-radius:12px;
-          }
-          .opt { display:flex; align-items:flex-start; gap:10px; font-size: 13px; margin:10px 0; }
-
-.optsGrid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-top:6px;
-}
-.optGridItem{
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  font-size:13px;
-}
-
-          .circle { width: 16px; height: 16px; border:2px solid #0f172a; border-radius: 999px; display:inline-block; margin-top:6px; flex:0 0 auto; }
-          .optRich { flex:1; }
-          .optText { flex:1; }
-          .optRich svg { display:block; margin-bottom:6px; }
-          .optRich .flex { display:flex; }
-          .optRich .flex-col { flex-direction:column; }
-          .optRich .items-center { align-items:center; }
-          .optRich .text-center { text-align:center; }
-          .optRich .gap-2 { gap:8px; }
-
-          .chartWrap { border: 2px solid #e5e7eb; border-radius: 12px; padding: 6px; background:#ffffff; max-height:260px; }
-
-          .clockGrid {
-            display:grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 8px;
-          }
-          .clockPrintCard {
-            border:1px solid #cbd5e1;
-            border-radius:12px;
-            padding:8px;
-            position:relative;
-            text-align:center;
-            background:#fff;
-            min-height: 170px;
-          }
-          .clockMark {
-            position:absolute;
-            top:10px;
-            left:10px;
-            width:16px;
-            height:16px;
-            border:2px solid #0f172a;
-            border-radius:999px;
-            background:#fff;
-          }
-          .clockSvgWrap {
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            min-height:120px;
-          }
-          .clockSvgWrap svg {
-            width:120px;
-            height:120px;
-            max-width:120px;
-            max-height:120px;
-            display:block;
-            margin:0 auto;
-          }
-          .clockLabel {
-            font-size:12px;
-            font-weight:800;
-            color:#0f172a;
-            margin-top:4px;
-          }
-
-          .cover .box { border: 2px solid #bfdbfe; background:#eff6ff; border-radius: 14px; padding: 14px; margin-top: 16px; }
-          .cover h2 { margin:0 0 10px; color:#1e40af; font-size: 16px; }
-          .fields { display:grid; gap: 10px; }
-          .field { display:flex; align-items:center; gap: 10px; }
-          .field span { min-width: 90px; font-weight: 700; }
-          .line { border-bottom:2px solid #334155; flex:1; height: 22px; }
-
-          .info {
-            border: 1px solid #dbeafe; background: #ffffff; border-radius: 16px;
-            padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.06);
-          }
-          .info p { font-size:14px; line-height:1.55; margin: 10px 0; }
-          .goodluck { font-weight: 800; color:#1d4ed8; }
-
-          .footer {
-            display:flex; justify-content:space-between; align-items:center;
-            margin-top: 14px; font-size: 11px; color:#475569;
-          }
-          .brandSmall { font-weight:800; color:#2563eb; }
-
-          svg { max-width: 100%; height: auto; }
-
-          @media print {
-            .sheet { break-after: page; }
-            .sheet:last-child { break-after: auto; }
-          }
-        </style>
-      `;
-
-      w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Versión imprimible</title>${css}</head><body>${sheets.join("")}</body></html>`);
-      w.document.close();
-      w.focus();
-      w.print();
-    }
-
-function printCorrection(score, fb) {
-      // Simple print window (uses browser print -> Save as PDF)
-      let content = `
-        <!doctype html><html><head><meta charset="utf-8"><title>Corrección</title>
-        <style>
-          body{font-family:Arial,sans-serif;margin:20mm;color:#333}
-          h1{font-size:22px;text-align:center;margin-bottom:14px}
-          h2{font-size:16px;margin-top:18px;border-bottom:1px solid #ddd;padding-bottom:6px}
-          .box{border:1px solid #eee;border-radius:8px;padding:12px;margin:12px 0}
-          .ok{color:#16a34a;font-weight:bold}
-          .no{color:#dc2626;font-weight:bold}
-        </style></head><body>
-        <h1>Corrección de la Prueba Diagnóstica de Matemáticas</h1>
-        <p><b>Alumno/a:</b> ${escapeHtml(state.studentName)}<br/><b>Fecha:</b> ${escapeHtml(state.completionDate)}</p>
-        <h2>Resumen</h2>
-        <p>Has acertado <b>${score}</b> de <b>${questions.length}</b>.</p>
-        <p>${escapeHtml(fb)}</p>
-        <h2>Preguntas</h2>
-      `;
-
-      for (const q of questions) {
-        const a = state.answers[q.id];
-        let user = "";
-        let correct = "";
-        let ok = false;
-
-        if (q.tipo === "completarCocienteResto") {
-          const coc = a?.cociente || "—";
-          const res = a?.resto || "—";
-          user = `${coc} y sobran ${res}`;
-          correct = `${q.solucion.cociente} y sobran ${q.solucion.resto}`;
-          ok = (a && a.cociente === q.solucion.cociente && a.resto === q.solucion.resto);
-        } else if (q.tipo === "horaExcursion") {
-          const ini = a?.inicio || "—";
-          const fin = a?.final || "—";
-          user = `Inicio: ${ini} | Final: ${fin}`;
-          correct = `Inicio: ${q.solucion.inicio} | Final: ${q.solucion.final}`;
-          ok = (a && a.inicio === q.solucion.inicio && a.final === q.solucion.final);
-        } else if (q.tipo === "seleccionarDosRelojes") {
-          const userSel = Array.isArray(a) ? a.join(" y ") : "—";
-          const corrSel = Array.isArray(q.solucion) ? q.solucion.join(" y ") : "";
-          user = `Relojes: ${userSel}`;
-          correct = `Relojes: ${corrSel}`;
-          ok = Array.isArray(a) && Array.isArray(q.solucion) && [...a].sort().join("|") === [...q.solucion].sort().join("|");
-        } else if (q.tipo === "graficoBarras") {
-          const userObj = (a && typeof a === "object") ? a : {};
-          const corrObj = q.solucion || {};
-          user = "Barras: " + ["Jueves","Viernes","Sábado","Domingo"].map(d => `${d} ${userObj[d] ?? "—"}`).join(" | ");
-          correct = "Barras: " + ["Jueves","Viernes","Sábado","Domingo"].map(d => `${d} ${corrObj[d] ?? "—"}`).join(" | ");
-          ok = (a && typeof a === "object") && Object.keys(corrObj).every(k => String(userObj[k] ?? "") === String(corrObj[k]));
-        } else {
-          user = (a === undefined || a === "") ? "—" : a;
-          correct = q.solucion;
-          ok = a === q.solucion;
-        }
-
-        content += `
-          <div class="box">
-            <div><b>Actividad ${q.id}:</b> ${mdToHtml(q.enunciado)}</div>
-            <div><b>Tu respuesta:</b> ${escapeHtml(user)} <span class="${ok ? "ok" : "no"}">(${ok ? "Correcto" : "Incorrecto"})</span></div>
-            <div><b>Correcta:</b> <span class="ok">${escapeHtml(correct)}</span></div>
-            <div><b>Explicación:</b> ${escapeHtml(q.feedback)}</div>
-          </div>
-        `;
-      }
-
-      content += "</body></html>";
-
-      const w = window.open("", "_blank");
-      w.document.write(content);
-      w.document.close();
-      w.print();
-    }
-
-    function resetAll() {
-      state.showLogin = true;
-      state.showConfirm = false;
-      state.submitted = false;
-      state.showReview = false;
-      state.currentIndex = 0;
-      state.studentName = "";
-      state.password = "";
-      state.completionDate = "";
-      state.answers = {};
-      render();
-    }
-
-    // Start
-    render();
-
-    // Escape helper for template injections
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/`/g, "&#096;");
-    }
+    // ============================
+    // Eventos
+    // ============================
+
+    $('btnCheck').addEventListener('click', compute);
+    $('btnShow').addEventListener('click', showSolutions);
+    $('btnReset').addEventListener('click', ()=>{ resetAll(); renderWords(); renderDynamicDetails(); renderExercise2(); renderEx3(); window.scrollTo({top:0, behavior:'smooth'}); });
+    $('btnPdf').addEventListener('click', downloadPDF);
+
+    $('pageSelector').addEventListener('change', function(){
+      const v = parseInt(this.value, 10) || 1;
+      setPage(v);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    document.querySelectorAll('#palette .palBtn').forEach((b)=>b.addEventListener('click', ()=>{ setActiveCat(b.dataset.cat); msg(''); }));
+    document.querySelectorAll('#ex3Palette .palBtn').forEach((b)=>b.addEventListener('click', ()=>setEx3Active(b.dataset.ex3)));
+
+    // ============================
+    // Arranque
+    // ============================
+
+    const DEBUG = false;
+
+    syncSelectorDisabled();
+    setActiveCat(null);
+    setPage(1);
   </script>
+
+<script>
+(function(){
+  const ACCESS_PASSWORD = "GOTAEDG2";
+  function showDenied(){
+    document.body.innerHTML = '<div style="font-family:system-ui;padding:40px;text-align:center"><h2>Acceso denegado</h2><p>Debes introducir la contraseña correcta para usar la ficha.</p></div>';
+  }
+  window.addEventListener("load", function(){
+    const entered = window.prompt("Introduce la contraseña para acceder al juego:");
+    if(entered !== ACCESS_PASSWORD){
+      alert("Contraseña incorrecta. No puedes acceder al ejercicio.");
+      showDenied();
+    }
+  });
+})();
+</script>
+
+
+<div style="margin-top:40px; padding:20px; text-align:center; border-top:2px solid #eee;">
+  <p style="font-weight:600; margin-bottom:10px;">¿Te ha gustado este recurso?</p>
+  <a href="https://www.youtube.com/@gotaeducativa" target="_blank" style="display:inline-block; margin:10px; padding:10px 20px; background:#FF0000; color:white; border-radius:8px; text-decoration:none; font-weight:600;">
+    ▶️ YouTube
+  </a>
+  <a href="https://www.instagram.com/gotaeducativa" target="_blank" style="display:inline-block; margin:10px; padding:10px 20px; background:#E1306C; color:white; border-radius:8px; text-decoration:none; font-weight:600;">
+    📸 Instagram
+  </a>
+</div>
+
 </body>
 </html>
